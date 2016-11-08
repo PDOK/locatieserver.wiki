@@ -203,6 +203,7 @@ Bij het indexeren wordt wel rekening gehouden met de volgende zaken:
 
 ##Sortering resultaten
 De sortering van de resultaten van de suggest en vrije geocodeerservices wordt op de volgende manier bepaald:
+
 1. Objecttype (gemeente, woonplaats, wegen, adressen);
 1. Scoreberekening Solr;
 1. Sortering huisnummers (1, 1A, 1B, 2, 2A, 3, …);
