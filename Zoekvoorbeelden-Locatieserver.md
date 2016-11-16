@@ -3,8 +3,12 @@
 In dit document wordt een aantal voorbeelden gegeven van zoekvoorbeelden van Locatieserver. Dit is de nieuwe versie van de PDOK geocodeerservice. Als demo voor de Locatieserver-klankbordgroep worden twee services beschikbaar gesteld, nl. een endpoint waar de zoekvragen voor Locatieserver aan gesteld kunnen worden en een versie van de PDOK-viewer waarin een tweede zoekbox is opgenomen waarmee in de Locatieserver gezocht kan worden, naast de zoekbox voor de oude geocoder.
 
 URL’s:
-* Locatieserver: http://test.geodata.nationaalgeoregister.nl/locatieserver/
 * PDOK-viewer: http://test.geodata.nationaalgeoregister.nl/lsviewer/
+* Locatieserver suggest endpoint: http://test.geodata.nationaalgeoregister.nl/locatieserver/suggest (geeft de eerste 10 resultaten terug van alle records)
+* Locatieserver lookup endpoint: http://test.geodata.nationaalgeoregister.nl/locatieserver/lookup (geeft een foutmelding terug, omdat deze een ID-parameter verwacht)
+* Locatieserver free endpoint (vrije geocodeerservice): http://test.geodata.nationaalgeoregister.nl/locatieserver/free (geeft de eerste 10 resultaten terug van alle records)
+
+Zie hieronder voor meer uitleg over hoe de endpoints aangeroepen moeten worden.
 
 **Let op dat de Locatieserver een work-in-progress is. Er wordt zelfs nog gebruik gemaakt van het oude geocodeer-schema. Aan de hand van dit document kunnen geen aannamen worden gedaan t.a.v. de werking van de uiteindelijke versie van Locatieserver! Tevens kan de beschikbaarheid van bovengenoemde URL’s niet worden gegarandeerd.**
 
