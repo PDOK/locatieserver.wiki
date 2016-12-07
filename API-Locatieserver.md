@@ -1,8 +1,18 @@
 # Inleiding
-Dit document beschrijft de API van Locatieserver. Alle ondersteunde endpoints die via deze service beschikbaar komen, worden hier beschreven. Het doel van dit document is om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen aanspreken.
+Dit document beschrijft de API van Locatieserver, de nieuwe geocodeerservice van [PDOK](http://www.pdok.nl). Alle ondersteunde endpoints die via deze service beschikbaar komen, worden hier beschreven. Het doel van dit document is om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen aanspreken. Als search engine wordt [Apache Solr](http://lucene.apache.org/solr/) gebruikt.
+
+Wanneer een geo-referentieobject (bijv. een adres of woonplaats) d.m.v. intypen gezocht moet worden, dan moet de suggest-service gebruikt worden. Deze is geschikt voor toepassingen die gebruik maken van autocomplete, vanwege de (relatief) kleine antwoorden en het gebruik van highlighting. Wanneer hiervan een object geselecteerd wordt, kan het ID-property van één van de teruggegeven objecten worden gebruikt om meer informatie op te vragen d.m.v. de lookup-service. De vrije geocodeerservice (het "free" endpoint) is bedoeld voor het klassieke geocoderen, waarbij een string (een adres, e.d.) wordt meegegeven en een lijst met matches wordt teruggegeven. De vrije geocodeerservice komt het meest overeen met de functionaliteit van de oude PDOK geocoder. Voor meer informatie zie de inleidende teksten in de hoofdstukken voor de suggest-, lookup- en vrije geocoderservices. 
+
+Leeswijzer:
+
+1. Allereerst worden de generieke parameter van de Solr-services beschreven;
+2. Vervolgens wordt een beschrijving geven van de algemene zoektermen;
+3. Hierna wordt de suggest-service beschreven;
+4. gevolgd door de lookup-service;
+5. en tenslotte door de vrije geocoder-service.
 
 # 1.	Generieke parameters Solr-services
-Een aantal parameters van de services die gebruik maken van Solr zijn generiek. Dit betreft alle services, m.u.v. de reverse geocoding-service.
+Een aantal parameters van de services die gebruik maken van Solr zijn generiek.
 
 ## 1.1.	URL-parameters
 Optioneel:  
@@ -35,18 +45,18 @@ De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum v
 Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk. Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen op te geven. Bij de lookup-service wordt de id-parameter gebruikt (alleen voor de unieke ID).
 
 ## 2.1.	Matchen van straat- en plaatsnamen
-Om de kans op succesvolle matches bij met name adressen en straatnamen te verhogen, wordt toegestaan dat waarden niet exact overeen komen. De volgende regels worden losgelaten op velden waarin straatnamen en woonplaatsen zitten. Deze zijn ook van toepassing op het vrije-tekstveld (tekst) bij de vrije geocoder-service.
+Om de kans op succesvolle matches bij met name adressen en straatnamen te verhogen, wordt toegestaan dat waarden niet exact overeen komen. De volgende regels worden losgelaten op velden waarin straatnamen en woonplaatsen zitten. Deze zijn ook van toepassing op het vrije-tekstveld (genaamd "tekst") bij de vrije geocoder-service.
 * De zoektermen zijn niet hoofdlettergevoelig. In de index en bij het bevragen worden alle zoektermen naar kleine letters omgezet, zodat de vergelijking niet hoofdlettergevoelig is.
 * Accenten zijn optioneel. Karakters met accenten worden zowel bij het indexeren als bij het bevragen omgezet naar hun equivalenten zonder accenten. Voorbeeld: de Rhônedreef in Utrecht kan worden gevonden wanneer er wordt gezocht op “rhonedreef”.
-* Voor titels en een aantal andere afkortingen kunnen synoniemen worden opgegeven.  Dus de Burgemeester Fockema Andreaelaan kan worden gevonden worden wanneer er wordt gezocht op “burg fockema andreaelaan”. Hetzelfde geldt voor “1e" versus “eerste”.
+* Voor titels en een aantal andere afkortingen kunnen synoniemen worden opgegeven.  Dus de Burgemeester Fockema Andreaelaan kan worden gevonden worden wanneer er wordt gezocht op “burg fockema andreaelaan”. Hetzelfde geldt voor “1e" versus “eerste”, etc.
 * Ook kunnen straatnamen worden ingekort. Dit is met name handig om adressen te zoeken vanuit een ander systeem, waar afgekorte straatnamen zijn gebruikt (de zogeheten PTT-afkortingen). Bijv. “straat” kan worden ingekort tot “str”, “weg” tot “wg”, “singel” tot “sngl”, etc.
 * Alle leestekens in straat- en plaatsnamen worden genegeerd. Zo is het bij titels of voorletters niet nodig om een punt op te geven. Dit geldt ook voor de apostrof en het koppelteken in “’s-Gravenhage”. De officiële BAG-schrijfwijze is hier niet eenduidig in.
 
-Let op dat deze regels niet in het algemeen gelden. Het omzetten naar kleine letters wordt bij meerdere velden toegepast, maar niet overal.
+Let op dat deze regels niet in het algemeen gelden. Het omzetten naar kleine letters wordt bij veel velden toegepast, maar niet overal.
 
 Bij het matchen zijn er enkele beperkingen. Bij gebruik van de q-parameter hoeven niet alle delen van een straat- of plaatsnaam te worden opgegeven. Dit is handig wanneer bijv. niet alle titels en voorletters bekend zijn (bijv. Plompstraat i.p.v. Wethouder D.M. Plompstraat), maar niet handig indien dit tot meerdere resultaten leidt. De zoekterm “Bolstraat” levert ook Ferdinand Bolstraat op, maar de Bolstraat heeft een hogere score.
 
-Een andere beperking is dat voorletters en –namen niet uitwisselbaar zijn, dus de “Maarten Trompstraat” kan niet worden gevonden wanneer er op de “M. Trompstraat” wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren. Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
+Een andere beperking is dat voorletters en --namen niet uitwisselbaar zijn, dus de “Maarten Trompstraat” kan niet worden gevonden wanneer er op de “M. Trompstraat” wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren. Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
 
 Bij de vrije geocoder mogen delen van straatnamen worden weggelaten. Als er wordt gezocht op “weth plompstraat”, zal ook de Wethouder D.M. Plompstraat gevonden worden. Bij de unieke adressen-service is dit niet mogelijk, zoals hierboven vermeld is.
 
@@ -74,7 +84,7 @@ Met Solr wordt in principe de q-parameter gebruikt om de zoekvraag te stellen. H
 * Gebruik logische operatoren. D.m.v. het toevoegen van “and” of “or” kunnen zoektermen worden gecombineerd. Met “and” moeten alle zoektermen worden gebruikt voor een match en met “or” is het voldoende dat één zoekterm een match oplevert. De default logische operator is “or”. Het mixen van logische operatoren (bijv: (a and b) or c) wordt afgeraden. Dit lijkt niet helemaal lekker te werken in Solr.
   * De not-operator kan worden toegepast door een minteken voor de zoekterm te zetten. Het is verstandig om dan de zoekterm binnen quotes te zetten, indien er geen veldnaam aan vooraf gaat, zodat de zoekterm als één term wordt beschouwd.
 * Gebruik dubbele quotes voor zoektermen die uit meerdere woorden bestaan. D.m.v. het toevoegen van dubbele quotes, bijv. `“De Bilt”` wordt afgedwongen dat er pas een match is als de woorden “de” en “bilt” achtereenvolgens voorkomen. Als de quotes worden weggelaten, wordt dit in principe door Solr geïnterpreteerd als `de or bilt`.
-* Gebruik veldnamen (context gevoelig zoeken). D.m.v. het toevoegen van veldnamen voor de daadwerkelijke zoektermen kan het default zoekveld worden aangepast. Bijv. bij `q=Utrecht` wordt gezocht in het default zoekveld (tekst bij de vrije geocoder), maar bij `q=woonplaatsnaam:Utrecht` wordt gezocht in het veld woonplaatsnaam.
+* Gebruik veldnamen (contextgevoelig zoeken). D.m.v. het toevoegen van veldnamen voor de daadwerkelijke zoektermen kan het default zoekveld worden aangepast. Bijv. bij `q=Utrecht` wordt gezocht in het default zoekveld (tekst bij de vrije geocoder), maar bij `q=woonplaatsnaam:Utrecht` wordt gezocht in het veld woonplaatsnaam.
   * Als bij een veldnaam een asterisk wordt opgegeven, bijv. `huisletter:*`, dan worden alle waarden geaccepteerd, mits de waarde niet null is (dus gevuld).
   * In combinatie met het minteken (not-operator) kan worden afgedwongen dat een veld een null-waarde bevat (dus leeg is), bijv. `-huisletter:*`.
 
@@ -83,7 +93,7 @@ Deze service is bedoeld voor het vinden van suggesties voor verschillende geo-re
 
 ## 3.1.	Request URL
 De URL van het request voor de suggest-service wordt als volgt opgebouwd:  
-`http://<server>/geosearch/suggest?q=<zoektermen>`
+`http://<server>/locatieserver/suggest?q=<zoektermen>`
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
 
@@ -149,32 +159,34 @@ Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-
 ```
 
 ## 3.5.	Voorbeelden
-Zoekterm: `http://<server>/geosearch/suggest?q="Sint Jac" Utre`   
+Zoekterm: `http://<server>/locatieserver/suggest?q="Sint Jac" Utre and type:adres`   
 Resultaat:
 ```javascript
 {
-  "response":{"numFound":107,"start":0,"docs":[
+  "response":{"numFound":107,"start":0,"maxScore":37.265366,"docs":[
       {
-        "id":"bag-0344010000126651-0344200000161072",
         "type":"adres",
-        "weergavenaam":"St.-Jacobsstraat 1, 3511BR Utrecht"},
+        "weergavenaam":"St.-Jacobsstraat 300, Utrecht",
+        "id":"adr-0344010000041835-0344200000174041",
+        "score":37.265366},
       ...]
   },
   "highlighting":{
-    "bag-0344010000126651-0344200000161072":{
-      "suggest":["<b>St</b>.-<b>Jacobsstraat</b> 1, 3511BR <b>Utrecht</b>"]},
+    "adr-0344010000041835-0344200000174041":{
+      "suggest":["<b>St</b>.-<b>Jacobsstraat</b> 300, <b>Utrecht</b>"]},
 ...},
 "spellcheck":{
-    "suggestions":[]}}
+    "suggestions":[],
+    "collations":[]}}
 ```
 
-Er zijn 107 zoekresultaten gevonden. Dit zijn allemaal adressen in de Sint Jacobsstraat in Utrecht. Bij de highlighting is te zien voor welke zoektermen er een match is. In de browser wordt dit als volgt weergegeven: **St**.-**Jacobsstraat** 1, 3511 BR **Utrecht** (zonder extra formattering).
+Er zijn 107 zoekresultaten gevonden. Dit zijn allemaal adressen in de Sint Jacobsstraat in Utrecht. Bij de highlighting is te zien voor welke zoektermen er een match is. In de browser wordt dit als volgt weergegeven: **St**.-**Jacobsstraat** 300, **Utrecht** (zonder extra formattering).
 
-Zoekterm: `http://<server>/geosearch/suggest?q=Utreg`  
+Zoekterm: `http://<server>/locatieserver/suggest?q=Utreg`  
 Resultaat:
 ```javascript
 {
-  "response":{"numFound":0,"start":0,"docs":[]
+  "response":{"numFound":0,"start":0,"maxScore":0.0,"docs":[]
   },
   "highlighting":{},
   "spellcheck":{
@@ -184,35 +196,36 @@ Resultaat:
         "startOffset":0,
         "endOffset":5,
         "suggestion":["utrec",
-          "streg",
           "uterg",
           "utre",
-          "treg"]},
-      "collation",[
-        "collationQuery","utrec",
-        "hits",154801,
-        "misspellingsAndCorrections",[
-          "utreg","utrec"]],
-      "collation",[
-        "collationQuery","streg",
-        "hits",31,
-        "misspellingsAndCorrections",[
-          "utreg","streg"]],
-      "collation",[
-        "collationQuery","uterg",
-        "hits",26,
-        "misspellingsAndCorrections",[
-          "utreg","uterg"]]]}}
+          "utrech",
+          "uitweg"]}],
+    "collations":[
+      "collation",{
+        "collationQuery":"utrec",
+        "hits":172980,
+        "misspellingsAndCorrections":[
+          "utreg","utrec"]},
+      "collation",{
+        "collationQuery":"uterg",
+        "hits":28,
+        "misspellingsAndCorrections":[
+          "utreg","uterg"]},
+      "collation",{
+        "collationQuery":"utre",
+        "hits":172980,
+        "misspellingsAndCorrections":[
+          "utreg","utre"]}]}}
 ```
 
-Er zijn nu geen zoekresultaten gevonden. Wanneer de zoekterm “Utreg” wordt gebruikt, is te zien dat de zoekterm “utrec” veruit de meeste resultaten op zal leveren.
+Er zijn nu geen zoekresultaten gevonden. Wanneer de zoekterm “Utreg” wordt gebruikt, is te zien dat de zoekterm “utrec” veruit de meeste resultaten op zal leveren. Een applicatie zou deze suggesties kunnen gebruiken om verbeteringen voor te stellen.
 
 # 4.	Lookup-service
 Deze service is bedoeld voor het opvragen van informatie over één geo-referentieobject dat eerder was gevonden met behulp van de suggest-service. Deze service is specifiek bedoeld om te implementeren in combinatie met de suggest-service in een zoekveld voor geo-referentieobjecten in een applicatie. In het zoekveld zullen dan steeds op basis van het al ingetypte deel van de zoekterm enkele suggesties worden gegeven voor mogelijk gezochte objecten (wegen, adressen, plaatsen, gebieden e.d.). De lijst wordt verkort of meer exact naarmate een groter deel van het gezochte object wordt ingetypt. Vervolgens kan het gezochte object worden gekozen, waarna met behulp van de lookup-service de details van het object worden opgehaald. 
 
 # 4.1.	Request URL
 De URL van het request voor de lookup-service wordt als volgt opgebouwd:  
-`http://<server>/geosearch/lookup?id=<object-id>`
+`http://<server>/locatieserver/lookup?id=<object-id>`
 
 Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te geven van het object waar naar gezocht dient te worden. De waarde van het ID kan worden bepaald door gebruik te maken van de suggest-service, of deze kan uit een extern systeem komen waar dit ID eerder in is opgeslagen.
 
@@ -229,38 +242,39 @@ Hiermee wordt het object-ID opgegeven.
 Voorbeelden:  
 `id=adr-0344010000006589-0344200000128086`: geeft het bijbehorende object terug. Dit is een adres-object (type = adres) uit de BAG van het adres Europalaan 93 te Utrecht.
 
-`id= weg-0344300000000177`: geeft het bijbehorende object terug. Dit is een weg-object (type = weg) uit het NWB van de Europalaan te Utrecht.
+`id= weg-0344300000000177`: geeft het bijbehorende object terug. Dit is een openbare ruimte-object (type = weg) uit de BAG van de Europalaan te Utrecht.
 
 # 4.3.	Success response
 Wanneer er een document met het opgegeven ID gevonden wordt, wordt het volgende bericht teruggestuurd met HTTP status code 200. Standaard is de output in JSON-formaat.
 ```javascript
 {
-  "response":{"numFound":1,"start":0,"maxScore":16.353699,"docs":[
+  "response":{"numFound":1,"start":0,"docs":[
       {
-        "straatnaam":"Europalaan",
+        "bron":"BAG",
+        "woonplaatscode":"3295",
+        "type":"adres",
+        "woonplaatsnaam":"Utrecht",
         "huis_nlt":"93",
-        "geometrie_ll":"POINT (5.10711003821071 52.0641428894647)",
-        "adresseerbaarobject_id":"0344010000006589",
+        "openbareruimtetype":"Weg",
+        "gemeentecode":"344",
+        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
+        "straatnaam_verkort":"Europalaan",
+        "id":"adr-0344010000006589-0344200000128086",
+        "gemeentenaam":"Utrecht",
+        "identificatie":"0344010000006589-0344200000128086",
+        "openbareruimte_id":"0344300000000177",
+        "provinciecode":"PV26",
         "postcode":"3526KP",
         "provincienaam":"Utrecht",
-        "straatnaam_verkort":"Europalaan",
-        "provinciecode":"PV26",
-        "huisnummer":93,
+        "centroide_ll":["POINT(5.10696040828139 52.0641505515119)"],
+        "geometrie_ll":"POINT(5.10696040828139 52.0641505515119)",
         "nummeraanduiding_id":"0344200000128086",
-        "openbareruimtetype":"Weg",
-        "gemeentenaam":"Utrecht",
-        "id":"adr-0344010000006589-0344200000128086",
-        "type":"adres",
-        "bron":"BAG",
-        "geometrie_rd":"POINT (135782.745 452910.011)",
-        "woonplaatscode":"3295",
-        "identificatie":"0344010000006589-0344200000128086",
-        "woonplaatsnaam":"Utrecht",
-        "openbareruimte_id":"0344300000000177",
+        "adresseerbaarobject_id":"0344010000006589",
+        "huisnummer":93,
         "provincieafkorting":"UT",
-        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
-        "gemeentecode":"0344",
-        "score":16.353699}]
+        "centroide_rd":"POINT(135782.745 452910.011)",
+        "geometrie_rd":"POINT(135782.745 452910.011)",
+        "straatnaam":"Europalaan"}]
   }}
 ```
 
@@ -280,52 +294,56 @@ Wanneer het ID wordt weggelaten, wordt het volgende JSON-bericht teruggestuurd m
 ```javascript
 {
   "error":{
-    "msg":"org.apache.solr.search.SyntaxError: Mandatory 'id' parameter is missing",
+    "metadata":[
+      "error-class","org.apache.solr.common.SolrException",
+      "root-error-class","org.apache.solr.search.SyntaxError"],
+    "msg":"org.apache.solr.search.SyntaxError: Verplichte parameter 'id' ontbreekt",
     "code":400}}
 ```
 
 # 4.5.	Voorbeelden
-Zoekterm: `http://<server>/geosearch/lookup?id=adr-0344010000006589-0344200000128086`  
+Zoekterm: `http://<server>/locatieserver/lookup?id=adr-0344010000006589-0344200000128086`  
 Resultaat:
 ```javascript
 {
-  "response":{"numFound":1,"start":0,"maxScore":16.353699,"docs":[
+  "response":{"numFound":1,"start":0,"docs":[
       {
-        "straatnaam":"Europalaan",
+        "bron":"BAG",
+        "woonplaatscode":"3295",
+        "type":"adres",
+        "woonplaatsnaam":"Utrecht",
         "huis_nlt":"93",
-        "geometrie_ll":"POINT (5.10711003821071 52.0641428894647)",
-        "adresseerbaarobject_id":"0344010000006589",
+        "openbareruimtetype":"Weg",
+        "gemeentecode":"344",
+        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
+        "straatnaam_verkort":"Europalaan",
+        "id":"adr-0344010000006589-0344200000128086",
+        "gemeentenaam":"Utrecht",
+        "identificatie":"0344010000006589-0344200000128086",
+        "openbareruimte_id":"0344300000000177",
+        "provinciecode":"PV26",
         "postcode":"3526KP",
         "provincienaam":"Utrecht",
-        "straatnaam_verkort":"Europalaan",
-        "provinciecode":"PV26",
-        "huisnummer":93,
+        "centroide_ll":["POINT(5.10696040828139 52.0641505515119)"],
+        "geometrie_ll":"POINT(5.10696040828139 52.0641505515119)",
         "nummeraanduiding_id":"0344200000128086",
-        "openbareruimtetype":"Weg",
-        "gemeentenaam":"Utrecht",
-        "id":"adr-0344010000006589-0344200000128086",
-        "type":"adres",
-        "bron":"BAG",
-        "geometrie_rd":"POINT (135782.745 452910.011)",
-        "woonplaatscode":"3295",
-        "identificatie":"0344010000006589-0344200000128086",
-        "woonplaatsnaam":"Utrecht",
-        "openbareruimte_id":"0344300000000177",
+        "adresseerbaarobject_id":"0344010000006589",
+        "huisnummer":93,
         "provincieafkorting":"UT",
-        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
-        "gemeentecode":"0344",
-        "score":16.353699}]
+        "centroide_rd":"POINT(135782.745 452910.011)",
+        "geometrie_rd":"POINT(135782.745 452910.011)",
+        "straatnaam":"Europalaan"}]
   }}
 ```
 
-Dit is het voorbeeld dat bij de success response getoond wordt.
+Dit is hetzelfde voorbeeld dat bij de success response getoond wordt.
 
 # 5.	Vrije geocoder-service
-Deze service is bedoeld voor het vinden van zo goed mogelijke matches voor alle typen geo-referentieobjecten die in de voorziening beschikbaar zijn (t.z.t. adressen, wegen, woonplaatsen, gemeenten, points of interest, enz.) op basis van een opgegeven zoekterm, eventueel in combinatie met een XY-coördinaat van een locatie. 
+Deze service is bedoeld voor het vinden van zo goed mogelijke matches voor alle typen geo-referentieobjecten die in de voorziening beschikbaar zijn op basis van een opgegeven zoekterm, eventueel in combinatie met een XY-coördinaat van een locatie. 
 
 ## 5.1.	Request URL
 De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:  
-`http://<server>/geosearch/free?q=<zoektermen>`
+`http://<server>/locatieserver/free?q=<zoektermen>`
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
 
@@ -355,32 +373,34 @@ Hiermee wordt het default zoekveld opgegeven. Dit is het veld waar standaard in 
 Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar bericht zoals hieronder teruggestuurd met HTTP status code 200. Standaard is de output in JSON-formaat.
 ```javascript
 {
-  "response":{"numFound":167,"start":0,"maxScore":1.690414,"docs":[
+  "response":{"numFound":165,"start":0,"maxScore":25.018553,"docs":[
       {
-        "straatnaam":"Bolstraat",
+        "bron":"BAG",
+        "woonplaatscode":"3295",
+        "type":"adres",
+        "woonplaatsnaam":"Utrecht",
         "huis_nlt":"1",
-        "geometrie_ll":"POINT (5.13302547016468 52.0888338139047)",
-        "adresseerbaarobject_id":"0344010000158578",
+        "openbareruimtetype":"Weg",
+        "gemeentecode":"344",
+        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
+        "straatnaam_verkort":"Bolstraat",
+        "id":"adr-0344010000158578-0344200000159102",
+        "gemeentenaam":"Utrecht",
+        "identificatie":"0344010000158578-0344200000159102",
+        "openbareruimte_id":"0344300000002883",
+        "provinciecode":"PV26",
         "postcode":"3581WS",
         "provincienaam":"Utrecht",
-        "straatnaam_verkort":"Bolstraat",
-        "provinciecode":"PV26",
-        "huisnummer":1,
+        "centroide_ll":["POINT(5.13287586721187 52.088841609322)"],
+        "geometrie_ll":"POINT(5.13287586721187 52.088841609322)",
         "nummeraanduiding_id":"0344200000159102",
-        "openbareruimtetype":"Weg",
-        "gemeentenaam":"Utrecht",
-        "id":"adr-0344010000158578-0344200000159102",
-        "type":"adres",
-        "bron":"BAG",
-        "geometrie_rd":"POINT (137569.474 455650.561)",
-        "woonplaatscode":"3295",
-        "identificatie":"0344010000158578-0344200000159102",
-        "woonplaatsnaam":"Utrecht",
-        "openbareruimte_id":"0344300000002883",
+        "adresseerbaarobject_id":"0344010000158578",
+        "huisnummer":1,
         "provincieafkorting":"UT",
-        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
-        "gemeentecode":"0344",
-        "score":1.690414},
+        "centroide_rd":"POINT(137569.474 455650.561)",
+        "geometrie_rd":"POINT(137569.474 455650.561)",
+        "straatnaam":"Bolstraat",
+        "score":25.018553},
       ...]
   }}
 ```
@@ -398,61 +418,65 @@ Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-
 ```
  
 ## 5.5.	Voorbeelden
-Zoekterm: `http://<server>/geosearch/free?q=Bolstraat and Utrecht and type:adres`  
+Zoekterm: `http://<server>/locatieserver/free?q=Bolstraat and Utrecht and type:adres`  
 Resultaat:
 ```javascript
 {
-  "response":{"numFound":167,"start":0,"maxScore":1.690414,"docs":[
+  "response":{"numFound":165,"start":0,"maxScore":25.018553,"docs":[
       {
-        "straatnaam":"Bolstraat",
+        "bron":"BAG",
+        "woonplaatscode":"3295",
+        "type":"adres",
+        "woonplaatsnaam":"Utrecht",
         "huis_nlt":"1",
-        "geometrie_ll":"POINT (5.13302547016468 52.0888338139047)",
-        "adresseerbaarobject_id":"0344010000158578",
+        "openbareruimtetype":"Weg",
+        "gemeentecode":"344",
+        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
+        "straatnaam_verkort":"Bolstraat",
+        "id":"adr-0344010000158578-0344200000159102",
+        "gemeentenaam":"Utrecht",
+        "identificatie":"0344010000158578-0344200000159102",
+        "openbareruimte_id":"0344300000002883",
+        "provinciecode":"PV26",
         "postcode":"3581WS",
         "provincienaam":"Utrecht",
-        "straatnaam_verkort":"Bolstraat",
-        "provinciecode":"PV26",
-        "huisnummer":1,
+        "centroide_ll":["POINT(5.13287586721187 52.088841609322)"],
+        "geometrie_ll":"POINT(5.13287586721187 52.088841609322)",
         "nummeraanduiding_id":"0344200000159102",
-        "openbareruimtetype":"Weg",
-        "gemeentenaam":"Utrecht",
-        "id":"adr-0344010000158578-0344200000159102",
-        "type":"adres",
-        "bron":"BAG",
-        "geometrie_rd":"POINT (137569.474 455650.561)",
-        "woonplaatscode":"3295",
-        "identificatie":"0344010000158578-0344200000159102",
-        "woonplaatsnaam":"Utrecht",
-        "openbareruimte_id":"0344300000002883",
+        "adresseerbaarobject_id":"0344010000158578",
+        "huisnummer":1,
         "provincieafkorting":"UT",
-        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
-        "gemeentecode":"0344",
-        "score":1.690414},
+        "centroide_rd":"POINT(137569.474 455650.561)",
+        "geometrie_rd":"POINT(137569.474 455650.561)",
+        "straatnaam":"Bolstraat",
+        "score":25.018553},
       ...]
   }}
 ```
 
-Er zijn 167 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen worden hier niet teruggegeven, omdat er is gezocht op type=adres.
+Er zijn 165 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen worden hier niet teruggegeven, omdat er is gezocht op type=adres.
 
-Zoekterm: `http://<server>/geosearch/free?q=Bolstraat Utrecht`  
+Zoekterm: `http://<server>/locatieserver/free?q=Bolstraat Utrecht`  
 Resultaat:
 ```javascript
 {
-  "response":{"numFound":176253,"start":0,"maxScore":1.8616892,"docs":[
+  "response":{"numFound":190456,"start":0,"maxScore":24.941042,"docs":[
       {
-        "geometrie_ll":"POLYGON ((4.97036739964106 52.1226602773804, ...))",
-        "provincienaam":"Utrecht",
-        "provinciecode":"PV26",
-        "identificatie":"0344",
-        "gemeentenaam":"Utrecht",
-        "geometrie_rd":"POLYGON ((126443.204 459465.548, ...))",
-        "id":"gem-0344",
-        "provincieafkorting":"UT",
-        "weergavenaam":"Gemeente Utrecht",
-        "gemeentecode":"0344",
-        "type":"gemeente",
         "bron":"BAG",
-        "score":1.8616892},
+        "identificatie":"0344",
+        "geometrie_ll":"MULTIPOLYGON(((5.01801050787315 52.06221897319,...)))",
+        "provinciecode":"PV26",
+        "type":"gemeente",
+        "provincienaam":"Utrecht",
+        "centroide_ll":["POINT(5.07475463304649 52.0911381278618)"],
+        "gemeentecode":"0344",
+        "weergavenaam":"Gemeente Utrecht",
+        "geometrie_rd":"MULTIPOLYGON(((129682.07 452722.376,...)))",
+        "provincieafkorting":"UT",
+        "centroide_rd":"POINT(133587.204770904 455921.610454715)",
+        "id":"gem-0344",
+        "gemeentenaam":"Utrecht",
+        "score":7.337367},
       ...]
   }}
 ```
