@@ -206,3 +206,116 @@ Resultaat:
 ```
 
 Er zijn nu geen zoekresultaten gevonden. Wanneer de zoekterm “Utreg” wordt gebruikt, is te zien dat de zoekterm “utrec” veruit de meeste resultaten op zal leveren.
+
+# 4.	Lookup-service
+Deze service is bedoeld voor het opvragen van informatie over één geo-referentieobject dat eerder was gevonden met behulp van de suggest-service. Deze service is specifiek bedoeld om te implementeren in combinatie met de suggest-service in een zoekveld voor geo-referentieobjecten in een applicatie. In het zoekveld zullen dan steeds op basis van het al ingetypte deel van de zoekterm enkele suggesties worden gegeven voor mogelijk gezochte objecten (wegen, adressen, plaatsen, gebieden e.d.). De lijst wordt verkort of meer exact naarmate een groter deel van het gezochte object wordt ingetypt. Vervolgens kan het gezochte object worden gekozen, waarna met behulp van de lookup-service de details van het object worden opgehaald. 
+
+# 4.1.	Request URL
+De URL van het request voor de lookup-service wordt als volgt opgebouwd:  
+`http://<server>/geosearch/lookup?id=<object-id>`
+
+Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te geven van het object waar naar gezocht dient te worden. De waarde van het ID kan worden bepaald door gebruik te maken van de suggest-service, of deze kan uit een extern systeem komen waar dit ID eerder in is opgeslagen.
+
+Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Dit is niet gelijk aan het BAG-ID of het ID uit een andere dataset. De reden is dat bij het indexeren de ID’s uniek gemaakt zijn. Hierbij is gebruik gemaakt van prefixen.
+
+De volgende parameters zijn in de lookup-service gefixeerd. Deze kunnen niet worden gewijzigd.
+* fl (fieldlist): bevat een groot aantal attributen van de gegevens die in de index zijn opgeslagen. Alleen deze velden worden teruggegeven. Dit betreft: id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,geometrie_ll,geometrie_rd,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd.
+
+# 4.2.	URL-parameters
+Verplicht:  
+`id=<object-id>`  
+Hiermee wordt het object-ID opgegeven.
+
+Voorbeelden:  
+`id=adr-0344010000006589-0344200000128086`: geeft het bijbehorende object terug. Dit is een adres-object (type = adres) uit de BAG van het adres Europalaan 93 te Utrecht.
+
+`id= weg-0344300000000177`: geeft het bijbehorende object terug. Dit is een weg-object (type = weg) uit het NWB van de Europalaan te Utrecht.
+
+# 4.3.	Success response
+Wanneer er een document met het opgegeven ID gevonden wordt, wordt het volgende bericht teruggestuurd met HTTP status code 200. Standaard is de output in JSON-formaat.
+```javascript
+{
+  "response":{"numFound":1,"start":0,"maxScore":16.353699,"docs":[
+      {
+        "straatnaam":"Europalaan",
+        "huis_nlt":"93",
+        "geometrie_ll":"POINT (5.10711003821071 52.0641428894647)",
+        "adresseerbaarobject_id":"0344010000006589",
+        "postcode":"3526KP",
+        "provincienaam":"Utrecht",
+        "straatnaam_verkort":"Europalaan",
+        "provinciecode":"PV26",
+        "huisnummer":93,
+        "nummeraanduiding_id":"0344200000128086",
+        "openbareruimtetype":"Weg",
+        "gemeentenaam":"Utrecht",
+        "id":"adr-0344010000006589-0344200000128086",
+        "type":"adres",
+        "bron":"BAG",
+        "geometrie_rd":"POINT (135782.745 452910.011)",
+        "woonplaatscode":"3295",
+        "identificatie":"0344010000006589-0344200000128086",
+        "woonplaatsnaam":"Utrecht",
+        "openbareruimte_id":"0344300000000177",
+        "provincieafkorting":"UT",
+        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
+        "gemeentecode":"0344",
+        "score":16.353699}]
+  }}
+```
+
+Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten door Solr.
+
+Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data kan de volgorde wijzigen. 
+
+# 4.4.	Error response
+Wanneer het opgegeven ID geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP status code 200.
+```javascript
+{
+  "response":{"numFound":0,"start":0,"maxScore":0.0,"docs":[]
+  }}
+```
+
+Wanneer het ID wordt weggelaten, wordt het volgende JSON-bericht teruggestuurd met HTTP status code 400.
+```javascript
+{
+  "error":{
+    "msg":"org.apache.solr.search.SyntaxError: Mandatory 'id' parameter is missing",
+    "code":400}}
+```
+
+# 4.5.	Voorbeelden
+Zoekterm: `http://<server>/geosearch/lookup?id=adr-0344010000006589-0344200000128086`  
+Resultaat:
+```javascript
+{
+  "response":{"numFound":1,"start":0,"maxScore":16.353699,"docs":[
+      {
+        "straatnaam":"Europalaan",
+        "huis_nlt":"93",
+        "geometrie_ll":"POINT (5.10711003821071 52.0641428894647)",
+        "adresseerbaarobject_id":"0344010000006589",
+        "postcode":"3526KP",
+        "provincienaam":"Utrecht",
+        "straatnaam_verkort":"Europalaan",
+        "provinciecode":"PV26",
+        "huisnummer":93,
+        "nummeraanduiding_id":"0344200000128086",
+        "openbareruimtetype":"Weg",
+        "gemeentenaam":"Utrecht",
+        "id":"adr-0344010000006589-0344200000128086",
+        "type":"adres",
+        "bron":"BAG",
+        "geometrie_rd":"POINT (135782.745 452910.011)",
+        "woonplaatscode":"3295",
+        "identificatie":"0344010000006589-0344200000128086",
+        "woonplaatsnaam":"Utrecht",
+        "openbareruimte_id":"0344300000000177",
+        "provincieafkorting":"UT",
+        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
+        "gemeentecode":"0344",
+        "score":16.353699}]
+  }}
+```
+
+Dit is het voorbeeld dat bij de success response getoond wordt.
