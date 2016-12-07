@@ -30,3 +30,50 @@ Het meegeven van een coördinaat is met name nuttig voor de suggest- en vrije ge
 
 Voorbeeld: `lat=52.09&lon=5.12`  
 De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum van Utrecht.
+
+# 2.	Gebruik van zoektermen bij Solr-services
+Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk. Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen op te geven. Bij de lookup-service wordt de id-parameter gebruikt (alleen voor de unieke ID).
+
+## 2.1.	Matchen van straat- en plaatsnamen
+Om de kans op succesvolle matches bij met name adressen en straatnamen te verhogen, wordt toegestaan dat waarden niet exact overeen komen. De volgende regels worden losgelaten op velden waarin straatnamen en woonplaatsen zitten. Deze zijn ook van toepassing op het vrije-tekstveld (tekst) bij de vrije geocoder-service.
+* De zoektermen zijn niet hoofdlettergevoelig. In de index en bij het bevragen worden alle zoektermen naar kleine letters omgezet, zodat de vergelijking niet hoofdlettergevoelig is.
+* Accenten zijn optioneel. Karakters met accenten worden zowel bij het indexeren als bij het bevragen omgezet naar hun equivalenten zonder accenten. Voorbeeld: de Rhônedreef in Utrecht kan worden gevonden wanneer er wordt gezocht op “rhonedreef”.
+* Voor titels en een aantal andere afkortingen kunnen synoniemen worden opgegeven.  Dus de Burgemeester Fockema Andreaelaan kan worden gevonden worden wanneer er wordt gezocht op “burg fockema andreaelaan”. Hetzelfde geldt voor “1e" versus “eerste”.
+* Ook kunnen straatnamen worden ingekort. Dit is met name handig om adressen te zoeken vanuit een ander systeem, waar afgekorte straatnamen zijn gebruikt (de zogeheten PTT-afkortingen). Bijv. “straat” kan worden ingekort tot “str”, “weg” tot “wg”, “singel” tot “sngl”, etc.
+* Alle leestekens in straat- en plaatsnamen worden genegeerd. Zo is het bij titels of voorletters niet nodig om een punt op te geven. Dit geldt ook voor de apostrof en het koppelteken in “’s-Gravenhage”. De officiële BAG-schrijfwijze is hier niet eenduidig in.
+
+Let op dat deze regels niet in het algemeen gelden. Het omzetten naar kleine letters wordt bij meerdere velden toegepast, maar niet overal.
+
+Bij het matchen zijn er enkele beperkingen. Bij gebruik van de q-parameter hoeven niet alle delen van een straat- of plaatsnaam te worden opgegeven. Dit is handig wanneer bijv. niet alle titels en voorletters bekend zijn (bijv. Plompstraat i.p.v. Wethouder D.M. Plompstraat), maar niet handig indien dit tot meerdere resultaten leidt. De zoekterm “Bolstraat” levert ook Ferdinand Bolstraat op, maar de Bolstraat heeft een hogere score.
+
+Een andere beperking is dat voorletters en –namen niet uitwisselbaar zijn, dus de “Maarten Trompstraat” kan niet worden gevonden wanneer er op de “M. Trompstraat” wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren. Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
+
+Bij de vrije geocoder mogen delen van straatnamen worden weggelaten. Als er wordt gezocht op “weth plompstraat”, zal ook de Wethouder D.M. Plompstraat gevonden worden. Bij de unieke adressen-service is dit niet mogelijk, zoals hierboven vermeld is.
+
+Postcodes kunnen zowel met als zonder spatie worden opgegeven tussen de cijfers en letters. Ook mogen de letters met kleine letters worden opgegeven.
+
+Enkele woonplaatsen zijn in de synoniemenlijst opgenomen. Dit zijn “Den Bosch” voor ’s-Hertogenbosch 
+en “Den Haag” voor ’s-Gravenhage.
+
+Voor provincies geldt dat zowel de namen als de afkortingen (Gr, Fr, etc.) opgegeven kunnen worden.
+
+Naast de inhoudelijke zoekvelden, zijn er ook zoekvelden die metadata bevatten. Dit betreft het objecttype / entiteit (veld: type) en de bron (veld: bron).
+
+Geldige waarden voor type zijn:
+* adres;
+* postcode;
+* woonplaats;
+* gemeente;
+* weg.
+
+Geldige waarden voor bron zijn:
+* BAG: Basisregistratie Adressen en Gebouwen.
+
+## 2.2.	Gebruik van de Solr q-parameter
+Met Solr wordt in principe de q-parameter gebruikt om de zoekvraag te stellen. Het is mogelijk om complexe queries samen te stellen. De meest relevante mogelijkheden zijn:
+* Gebruik logische operatoren. D.m.v. het toevoegen van “and” of “or” kunnen zoektermen worden gecombineerd. Met “and” moeten alle zoektermen worden gebruikt voor een match en met “or” is het voldoende dat één zoekterm een match oplevert. De default logische operator is “or”. Het mixen van logische operatoren (bijv: (a and b) or c) wordt afgeraden. Dit lijkt niet helemaal lekker te werken in Solr.
+  * De not-operator kan worden toegepast door een minteken voor de zoekterm te zetten. Het is verstandig om dan de zoekterm binnen quotes te zetten, indien er geen veldnaam aan vooraf gaat, zodat de zoekterm als één term wordt beschouwd.
+* Gebruik dubbele quotes voor zoektermen die uit meerdere woorden bestaan. D.m.v. het toevoegen van dubbele quotes, bijv. `“De Bilt”` wordt afgedwongen dat er pas een match is als de woorden “de” en “bilt” achtereenvolgens voorkomen. Als de quotes worden weggelaten, wordt dit in principe door Solr geïnterpreteerd als `de or bilt`.
+* Gebruik veldnamen (context gevoelig zoeken). D.m.v. het toevoegen van veldnamen voor de daadwerkelijke zoektermen kan het default zoekveld worden aangepast. Bijv. bij `q=Utrecht` wordt gezocht in het default zoekveld (tekst bij de vrije geocoder), maar bij `q=woonplaatsnaam:Utrecht` wordt gezocht in het veld woonplaatsnaam.
+  * Als bij een veldnaam een asterisk wordt opgegeven, bijv. `huisletter:*`, dan worden alle waarden geaccepteerd, mits de waarde niet null is (dus gevuld).
+  * In combinatie met het minteken (not-operator) kan worden afgedwongen dat een veld een null-waarde bevat (dus leeg is), bijv. `-huisletter:*`.
