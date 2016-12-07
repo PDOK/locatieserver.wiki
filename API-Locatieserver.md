@@ -77,3 +77,132 @@ Met Solr wordt in principe de q-parameter gebruikt om de zoekvraag te stellen. H
 * Gebruik veldnamen (context gevoelig zoeken). D.m.v. het toevoegen van veldnamen voor de daadwerkelijke zoektermen kan het default zoekveld worden aangepast. Bijv. bij `q=Utrecht` wordt gezocht in het default zoekveld (tekst bij de vrije geocoder), maar bij `q=woonplaatsnaam:Utrecht` wordt gezocht in het veld woonplaatsnaam.
   * Als bij een veldnaam een asterisk wordt opgegeven, bijv. `huisletter:*`, dan worden alle waarden geaccepteerd, mits de waarde niet null is (dus gevuld).
   * In combinatie met het minteken (not-operator) kan worden afgedwongen dat een veld een null-waarde bevat (dus leeg is), bijv. `-huisletter:*`.
+
+# 3.	Suggest-service
+Deze service is bedoeld voor het vinden van suggesties voor verschillende geo-referentieobjecten o.b.v. een opgegeven zoekterm. Deze service is specifiek bedoeld om te implementeren in combinatie met de lookup service in een zoekveld voor geo-referentieobjecten in een applicatie. In het zoekveld zullen dan steeds op basis van het al ingetypte deel van de zoekterm enkele suggesties worden gegeven voor mogelijk gezochte objecten (wegen, adressen, plaatsen, gebieden e.d.). De lijst wordt verkort of meer exact naarmate een groter deel van het gezochte object wordt ingetypt. Vervolgens kan het gezochte object worden gekozen, waarna met behulp van de lookup service de details van het object worden opgehaald. 
+
+## 3.1.	Request URL
+De URL van het request voor de suggest-service wordt als volgt opgebouwd:  
+`http://<server>/geosearch/suggest?q=<zoektermen>`
+
+Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
+
+De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet worden gewijzigd.
+* fl (fieldlist): waarde = “id,weergavenaam,type”. Alleen deze velden worden teruggegeven.
+* df (default field): waarde = “suggest”. Er wordt alleen in het suggest-veld in de index gezocht.
+
+## 3.2.	URL-parameters
+Verplicht:  
+`q=<zoektermen>`  
+Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier worden toegepast, bijv. combineren met “and”, en het gebruik van dubbele quotes voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht, maar dan worden alle records in de achterliggende index teruggegeven.
+
+Voorbeelden:
+`q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
+
+`q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de woonplaats en gemeente De Bilt, of adressen in deze woonplaats. Let op dat bij het daadwerkelijk verzenden van het request onder water de URL-encodingregels toegepast worden, dus een spatie wordt verzonden als een plusteken.
+
+`q="Sint Jacob" Utre`: geeft o.a. adressen terug waarvan er delen achtereenvolgens beginnen met “Sint” en “Jacob”, of met “St” (synoniem) en “Jacob”, en waar ook een deel met “Utre” begint. Een voorbeeld is het adres St.-Jacobsstraat 200 (officiële schrijfwijze) in Utrecht.
+
+## 3.3.	Success response
+Wanneer er één of meerdere hits gevonden worden, wordt het volgende bericht teruggestuurd met HTTP status code 200. Standaard is de output in JSON-formaat.
+```javascript
+{
+  "response":{"numFound":<aantal>,"start":0,"docs":[
+  {
+        "id":"<id>",
+        "weergavenaam":"<weergavenaam>",
+        "type":"<objecttype>"},
+      ...]
+  },
+  "highlighting":{
+    "<id>":{
+      "suggest":["<spellingssuggestie>"]},
+    ...},
+  "spellcheck":{
+"suggestions":[]}}
+```
+
+Het docs-attribuut bevat de zoekresultaten. Per zoekresultaat worden de attributen id, weergavenaam en type weergegeven. Het highlighting-attribuut bevat een lijst met de volledige zoektermen, waarbij de matches aangegeven zijn d.m.v. HTML b-tags (bold). Het spellcheck-attribuut is leeg wanneer er resultaten gevonden zijn.
+
+## 3.4.	Error response
+Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP status code 200. Hierbij zijn suggesties opgegeven in het spellcheck attribuut.
+```javascript
+{
+  "response":{"numFound":0,"start":0,"docs":[]
+},
+  "highlighting":{},
+  "spellcheck":{
+    "suggestions":[
+      "<zoekterm>",{
+        "numFound":<aantal>,
+        "startOffset":0,
+        "endOffset":<aantal>,
+        "suggestion":["<suggestie 1>",
+          "<suggestie 2>",
+      ...]},
+      "collation",[
+        "collationQuery","<suggestie 1>",
+        "hits",<aantal>,
+        "misspellingsAndCorrections",[
+          "<zoekterm>","<suggestie>"]],
+      ...]}}
+```
+
+## 3.5.	Voorbeelden
+Zoekterm: `http://<server>/geosearch/suggest?q="Sint Jac" Utre`   
+Resultaat:
+```javascript
+{
+  "response":{"numFound":107,"start":0,"docs":[
+      {
+        "id":"bag-0344010000126651-0344200000161072",
+        "type":"adres",
+        "weergavenaam":"St.-Jacobsstraat 1, 3511BR Utrecht"},
+      ...]
+  },
+  "highlighting":{
+    "bag-0344010000126651-0344200000161072":{
+      "suggest":["<b>St</b>.-<b>Jacobsstraat</b> 1, 3511BR <b>Utrecht</b>"]},
+...},
+"spellcheck":{
+    "suggestions":[]}}
+```
+
+Er zijn 107 zoekresultaten gevonden. Dit zijn allemaal adressen in de Sint Jacobsstraat in Utrecht. Bij de highlighting is te zien voor welke zoektermen er een match is. In de browser wordt dit als volgt weergegeven: **St**.-**Jacobsstraat** 1, 3511 BR **Utrecht** (zonder extra formattering).
+
+Zoekterm: `http://<server>/geosearch/suggest?q=Utreg`  
+Resultaat:
+```javascript
+{
+  "response":{"numFound":0,"start":0,"docs":[]
+  },
+  "highlighting":{},
+  "spellcheck":{
+    "suggestions":[
+      "utreg",{
+        "numFound":5,
+        "startOffset":0,
+        "endOffset":5,
+        "suggestion":["utrec",
+          "streg",
+          "uterg",
+          "utre",
+          "treg"]},
+      "collation",[
+        "collationQuery","utrec",
+        "hits",154801,
+        "misspellingsAndCorrections",[
+          "utreg","utrec"]],
+      "collation",[
+        "collationQuery","streg",
+        "hits",31,
+        "misspellingsAndCorrections",[
+          "utreg","streg"]],
+      "collation",[
+        "collationQuery","uterg",
+        "hits",26,
+        "misspellingsAndCorrections",[
+          "utreg","uterg"]]]}}
+```
+
+Er zijn nu geen zoekresultaten gevonden. Wanneer de zoekterm “Utreg” wordt gebruikt, is te zien dat de zoekterm “utrec” veruit de meeste resultaten op zal leveren.
