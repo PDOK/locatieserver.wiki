@@ -319,3 +319,142 @@ Resultaat:
 ```
 
 Dit is het voorbeeld dat bij de success response getoond wordt.
+
+# 5.	Vrije geocoder-service
+Deze service is bedoeld voor het vinden van zo goed mogelijke matches voor alle typen geo-referentieobjecten die in de voorziening beschikbaar zijn (t.z.t. adressen, wegen, woonplaatsen, gemeenten, points of interest, enz.) op basis van een opgegeven zoekterm, eventueel in combinatie met een XY-coördinaat van een locatie. 
+
+## 5.1.	Request URL
+De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:  
+`http://<server>/geosearch/free?q=<zoektermen>`
+
+Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
+
+## 5.2.	URL-parameters
+Verplicht:  
+`q=<zoektermen>`  
+Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier worden toegepast, bijv. combineren met “and”, en het gebruik van dubbele quotes voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht, maar dan worden alle records in de achterliggende index teruggegeven.
+
+Voorbeelden:
+`q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
+
+`q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de woonplaats en gemeente De Bilt, of adressen in deze woonplaats.
+
+`q="Bolstraat" and Utrecht`: geeft objecten (straten en adressen) terug die zowel de string “Bolstraat” als “Utrecht” bevatten. Dit zijn de straten Bolstraat en Ferdinand Bolstraat in Utrecht en alle bijbehorende adressen.
+
+Optioneel:  
+`fl=<velden>`  
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is “id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,geometrie_ll,geometrie_rd,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score”.
+
+Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven.
+
+Optioneel:  
+`df=<zoekveld>`  
+Hiermee wordt het default zoekveld opgegeven. Dit is het veld waar standaard in gezocht wordt, wanneer de veldnaam niet wordt meegegeven. De default-waarde is “tekst".
+
+## 5.3.	Success response
+Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar bericht zoals hieronder teruggestuurd met HTTP status code 200. Standaard is de output in JSON-formaat.
+```javascript
+{
+  "response":{"numFound":167,"start":0,"maxScore":1.690414,"docs":[
+      {
+        "straatnaam":"Bolstraat",
+        "huis_nlt":"1",
+        "geometrie_ll":"POINT (5.13302547016468 52.0888338139047)",
+        "adresseerbaarobject_id":"0344010000158578",
+        "postcode":"3581WS",
+        "provincienaam":"Utrecht",
+        "straatnaam_verkort":"Bolstraat",
+        "provinciecode":"PV26",
+        "huisnummer":1,
+        "nummeraanduiding_id":"0344200000159102",
+        "openbareruimtetype":"Weg",
+        "gemeentenaam":"Utrecht",
+        "id":"adr-0344010000158578-0344200000159102",
+        "type":"adres",
+        "bron":"BAG",
+        "geometrie_rd":"POINT (137569.474 455650.561)",
+        "woonplaatscode":"3295",
+        "identificatie":"0344010000158578-0344200000159102",
+        "woonplaatsnaam":"Utrecht",
+        "openbareruimte_id":"0344300000002883",
+        "provincieafkorting":"UT",
+        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
+        "gemeentecode":"0344",
+        "score":1.690414},
+      ...]
+  }}
+```
+
+Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten door Solr.
+
+Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data kan de volgorde wijzigen.
+
+## 5.4.	Error response
+Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP status code 200.
+```javascript
+{
+  "response":{"numFound":0,"start":0,"maxScore":0.0,"docs":[]
+  }}
+```
+ 
+## 5.5.	Voorbeelden
+Zoekterm: `http://<server>/geosearch/free?q=Bolstraat and Utrecht and type:adres`  
+Resultaat:
+```javascript
+{
+  "response":{"numFound":167,"start":0,"maxScore":1.690414,"docs":[
+      {
+        "straatnaam":"Bolstraat",
+        "huis_nlt":"1",
+        "geometrie_ll":"POINT (5.13302547016468 52.0888338139047)",
+        "adresseerbaarobject_id":"0344010000158578",
+        "postcode":"3581WS",
+        "provincienaam":"Utrecht",
+        "straatnaam_verkort":"Bolstraat",
+        "provinciecode":"PV26",
+        "huisnummer":1,
+        "nummeraanduiding_id":"0344200000159102",
+        "openbareruimtetype":"Weg",
+        "gemeentenaam":"Utrecht",
+        "id":"adr-0344010000158578-0344200000159102",
+        "type":"adres",
+        "bron":"BAG",
+        "geometrie_rd":"POINT (137569.474 455650.561)",
+        "woonplaatscode":"3295",
+        "identificatie":"0344010000158578-0344200000159102",
+        "woonplaatsnaam":"Utrecht",
+        "openbareruimte_id":"0344300000002883",
+        "provincieafkorting":"UT",
+        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
+        "gemeentecode":"0344",
+        "score":1.690414},
+      ...]
+  }}
+```
+
+Er zijn 167 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen worden hier niet teruggegeven, omdat er is gezocht op type=adres.
+
+Zoekterm: `http://<server>/geosearch/free?q=Bolstraat Utrecht`  
+Resultaat:
+```javascript
+{
+  "response":{"numFound":176253,"start":0,"maxScore":1.8616892,"docs":[
+      {
+        "geometrie_ll":"POLYGON ((4.97036739964106 52.1226602773804, ...))",
+        "provincienaam":"Utrecht",
+        "provinciecode":"PV26",
+        "identificatie":"0344",
+        "gemeentenaam":"Utrecht",
+        "geometrie_rd":"POLYGON ((126443.204 459465.548, ...))",
+        "id":"gem-0344",
+        "provincieafkorting":"UT",
+        "weergavenaam":"Gemeente Utrecht",
+        "gemeentecode":"0344",
+        "type":"gemeente",
+        "bron":"BAG",
+        "score":1.8616892},
+      ...]
+  }}
+```
+
+Nu is het duidelijk wat er gebeurt als tussen de zoektermen geen “and” wordt opgegeven. Dan wordt de default logical operator “or” toegepast. Alle objecten die Bolstraat of Utrecht bevatten worden teruggegeven. Combinaties hebben uiteraard wel een hogere score, dus de straat Bolstraat in Utrecht zal de weg met de hoogste score zijn in het zoekresultaat, na de gemeente en woonplaatsen. Maar ook andere adressen in Utrecht, of de woonplaats Utrecht, of zelfs de adressen aan de Ferdinand Bolstraat in Amsterdam worden teruggegeven, omdat ze met de zoektermen matchen.
