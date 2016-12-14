@@ -108,6 +108,8 @@ De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet wo
 * fl (fieldlist): waarde = "id,weergavenaam,type". Alleen deze velden worden teruggegeven.
 * df (default field): waarde = "suggest". Er wordt alleen in het suggest-veld in de index gezocht.
 
+Ook de sortering is gefixeerd. De teruggegeven objecten worden allereerst op type gesorteerd, vervolgens op de match-score, eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De volgorde van de typen is als volgt: gemeente, woonplaats, weg, postcode en adres.
+
 ## 3.2.	URL-parameters
 Verplicht:  
 `q=<zoektermen>`  
@@ -353,6 +355,8 @@ De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:
 `http://<server>/locatieserver/free?q=<zoektermen>`
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
+
+De field list (fl) en default field (df) zijn, i.t.t. de suggest-service, niet gefixeerd. Wel is de sortering gefixeerd.
 
 ## 5.2.	URL-parameters
 Verplicht:  
