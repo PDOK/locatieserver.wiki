@@ -3,10 +3,10 @@
 In dit document wordt een aantal voorbeelden gegeven van zoekvoorbeelden van Locatieserver. Dit is de nieuwe versie van de PDOK geocodeerservice. Als demo voor de Locatieserver-klankbordgroep worden twee services beschikbaar gesteld, nl. een endpoint waar de zoekvragen voor Locatieserver aan gesteld kunnen worden en een versie van de PDOK-viewer waarin een tweede zoekbox is opgenomen waarmee in de Locatieserver gezocht kan worden, naast de zoekbox voor de oude geocoder.
 
 URL’s:
-* PDOK-viewer: http://acceptatie.geodata.nationaalgeoregister.nl/lsviewer/
-* Locatieserver suggest endpoint: http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/suggest (geeft de eerste 10 resultaten terug van alle records)
-* Locatieserver lookup endpoint: http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/lookup (geeft een foutmelding terug, omdat deze een ID-parameter verwacht)
-* Locatieserver free endpoint (vrije geocodeerservice): http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/free (geeft de eerste 10 resultaten terug van alle records)
+* PDOK-viewer: http://pdokviewer.pdok.nl/
+* Locatieserver suggest endpoint: http://geodata.nationaalgeoregister.nl/locatieserver/suggest (geeft de eerste 10 resultaten terug van alle records)
+* Locatieserver lookup endpoint: http://geodata.nationaalgeoregister.nl/locatieserver/lookup (geeft een foutmelding terug, omdat deze een ID-parameter verwacht)
+* Locatieserver free endpoint (vrije geocodeerservice): http://geodata.nationaalgeoregister.nl/locatieserver/free (geeft de eerste 10 resultaten terug van alle records)
 
 Zie hieronder voor meer uitleg over hoe de endpoints aangeroepen moeten worden.
 
@@ -35,7 +35,7 @@ De suggest service wordt ontsloten via het suggest-endpoint.
 
 Voorbeeld:
 
-`http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=hofstraat%20110`
+`http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=hofstraat%20110`
 
 Betekenis parameters:
 * q: hierin kan de zoekstring worden opgegeven. Wanneer zoektermen bij elkaar horen, bijv. bij de woonplaats De Bilt, dan kunnen ze tussen quotes worden geplaatst, bijv. q=”De Bilt”.
@@ -94,7 +94,7 @@ Opmerkingen:
 
 Voorbeeld met synoniemen:
 
-`http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=ln%20v%20west%20701`
+`http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=ln%20v%20west%20701`
 
 Deze bevraging levert de volgende resultaten op:
 
@@ -113,7 +113,7 @@ Merk op dat afgekorte straatnamen nog niet vindbaar zijn, omdat deze in het onde
 
 Voorbeeld met filtering op type en sortering op afstand:
 
-`http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=(type:woonplaats)&lat=52.21179&lon=5.96247`
+`http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=(type:woonplaats)&lat=52.21179&lon=5.96247`
 
 Deze bevraging levert 2500 resultaten op, namelijk alle woonplaatsen. De eerste 5 resultaten zijn:
 
@@ -132,7 +132,7 @@ De lookup service wordt ontsloten via het lookup-endpoint.
 
 Voorbeeld:
 
-`http://acceptatie.geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-2009603`
+`http://geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-2009603`
 
 Betekenis parameters:
 * id: hiermee kan het ID van het te zoeken object worden opgegeven, wat wordt teruggegeven door de suggest service.
@@ -218,4 +218,3 @@ De scoreberekening van Solr is een wiskundige berekening, welke van meerdere fac
   * Hierbij wordt de voorkeur gegeven aan korte namen, omdat dan een groter deel overeenkomt;
   * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties), wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal dus hoger scoren dan Bilthoven of De Lier.
 * Bij het meegeven van lat/lon wordt ook de afstand meegenomen.
-
