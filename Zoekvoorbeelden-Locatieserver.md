@@ -31,7 +31,7 @@ De vrije geocodeerservice wordt niet via de PDOK-viewer ontsloten, maar wordt al
 ##Suggest service
 De suggest service wordt ontsloten via het suggest-endpoint.
 
-Voorbeeld:
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=hofstraat%20110" target="_new">Voorbeeld</a>:
 
 `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=hofstraat%20110`
 
@@ -92,7 +92,7 @@ De spellcheck en collations worden niet gebruikt. Aan de inrichting hiervan is n
 Opmerkingen:
 * Er is vooralsnog voor gekozen om de Politie-sortering aan te houden. Hiermee worden de zoekresultaten eerst gesorteerd op het type (gemeente, woonplaats, weg, adres) en daarna pas op score.
 
-Voorbeeld met synoniemen:
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=ln%20v%20west%20701" target="_new">Voorbeeld met synoniemen</a>:
 
 `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=ln%20v%20west%20701`
 
@@ -111,7 +111,7 @@ Hierbij vallen een aantal zaken op:
 
 De eerste twee zijn het gevolg van het toepassen van synoniemen. “Ln” is een synoniem van “laan” en “w” van “west”. In het eerste geval is dit gewenst en in het tweede geval is dit onbedoeld. Aangezien de teruggegeven resultaten suggesties zijn, is dit acceptabel. Een generieke service als Locatieserver weet immers niet met welk doel de zoekvraag is gesteld. In andere gevallen, bijv. wanneer er gebruik wordt gemaakt van PTT-afkortingen, is het wel gewenst dat “west” en “w” uitwisselbaar zijn, maar alleen in die richting. Het is mogelijk om Solr op deze manier in te richten, maar in het geval van straatnamen (en in mindere mate plaatsnamen) hebben bepaalde ontwerpkeuzes veel impact op het uiteindelijke resultaat. Het ontwikkelteam staat open voor suggesties van de klankbordgroep om Locatieserver beter te tunen.
 
-Voorbeeld met filtering op type en sortering op afstand:
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=(type:woonplaats)&lat=52.21179&lon=5.96247" target="_new">Voorbeeld met filtering op type en sortering op afstand</a>:
 
 `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=(type:woonplaats)&lat=52.21179&lon=5.96247`
 
@@ -130,7 +130,7 @@ De meegegeven coördinaten geven De Grift in Apeldoorn aan, vandaar dat de woonp
 ##Lookup service
 De lookup service wordt ontsloten via het lookup-endpoint.
 
-Voorbeeld:
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-0200010000090244-0200200000007079" target="_new">Voorbeeld</a>:
 
 `http://geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-0200010000090244-0200200000007079`
 
