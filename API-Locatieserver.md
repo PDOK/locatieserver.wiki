@@ -168,7 +168,7 @@ Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-
 ```
 
 ## 3.5.	Voorbeelden
-Zoekterm: `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?q="Sint Jac" Utre and type:adres`   
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?q=%22Sint Jac%22 Utre and type:adres&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?q="Sint Jac" Utre and type:adres`   
 Resultaat:
 ```javascript
 {
@@ -191,7 +191,7 @@ Resultaat:
 
 Er zijn 107 zoekresultaten gevonden. Dit zijn allemaal adressen in de Sint Jacobsstraat in Utrecht. Bij de highlighting is te zien voor welke zoektermen er een match is. In de browser wordt dit als volgt weergegeven: **St**.-**Jacobsstraat** 300, **Utrecht** (zonder extra formattering).
 
-Zoekterm: `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?q=Utreg`  
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?q=Utreg&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?q=Utreg`  
 Resultaat:
 ```javascript
 {
@@ -311,7 +311,7 @@ Wanneer het ID wordt weggelaten, wordt het volgende JSON-bericht teruggestuurd m
 ```
 
 ## 4.5.	Voorbeelden
-Zoekterm: `http://geodata.nationaalgeoregister.nl/locatieserver/lookup?id=adr-0344010000006589-0344200000128086`  
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/lookup?id=adr-0344010000006589-0344200000128086&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/lookup?id=adr-0344010000006589-0344200000128086`  
 Resultaat:
 ```javascript
 {
@@ -429,7 +429,7 @@ Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-
 ```
  
 ## 5.5.	Voorbeelden
-Zoekterm: `http://geodata.nationaalgeoregister.nl/locatieserver/free?q=Bolstraat and Utrecht and type:adres`  
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/free?q=Bolstraat and Utrecht and type:adres&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/free?q=Bolstraat and Utrecht and type:adres`  
 Resultaat:
 ```javascript
 {
@@ -467,7 +467,7 @@ Resultaat:
 
 Er zijn 165 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen worden hier niet teruggegeven, omdat er is gezocht op type=adres.
 
-Zoekterm: `http://geodata.nationaalgeoregister.nl/locatieserver/free?q=Bolstraat Utrecht`  
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/free?q=Bolstraat Utrecht&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/free?q=Bolstraat Utrecht`  
 Resultaat:
 ```javascript
 {
