@@ -10,8 +10,6 @@ URL’s:
 
 Zie hieronder voor meer uitleg over hoe de endpoints aangeroepen moeten worden.
 
-**Let op dat de Locatieserver een work-in-progress is. Er wordt zelfs nog gebruik gemaakt van het oude geocodeer-schema. Aan de hand van dit document kunnen geen aannamen worden gedaan t.a.v. de werking van de uiteindelijke versie van Locatieserver! Tevens kan de beschikbaarheid van bovengenoemde URL’s niet worden gegarandeerd.**
-
 ##Achtergrond
 Locatieserver maakt gebruik van [Apache Solr](https://lucene.apache.org/solr/). Dit is een zoekmachine bedoeld om in grote hoeveelheden verschillende soorten data te kunnen zoeken. Het is in principe bedoeld voor allerlei soorten ongestructureerde informatie (NoSQL-database), maar het kan ook worden gebruikt om meer gestructureerde informatie, zoals geodata, te ontsluiten. Het kent zelfs functionaliteit om ruimtelijke vragen te stellen, bijv. het sorteren van zoekresultaten op afstand van een meegegeven coördinaat. In vergelijking met een geo-database is dit beperkt, maar voor een eerste analyse op de informatie is het voldoende. Dit past binnen de scope van een geocodeerservice.
 
@@ -48,9 +46,11 @@ Dit levert een XML-document op met daarin de zoekresultaten. Deze bevraging leve
 
 ID | Type | Weergavenaam
 --- | --- | ---
-adr-2009603 | adres | Hofstraat 110, 7311KZ Apeldoorn
-adr-4871904 | adres | Hofstraat 110, 8261BP Kampen
-adr-2991275 | adres | Hofstraat 110, 1779CG Den Oever
+adr-0200010000090244-0200200000007079 | adres | Hofstraat 110, 7311KZ Apeldoorn
+adr-0166010000019274-0166200000019274 | adres | Hofstraat 110, 8261BP Kampen
+adr-0462010000000293-0462200000000293 | adres | Hofstraat 110, 1779CG Den Oever
+
+Tevens worden twee andere adressen in dezelfde straat in Kampen teruggegeven met huisnummer '11-01' en '11-02'. Dit heeft er mee te maken dat bij het indexeren huisnummers, -letters en -toevoegingen op verschillende manieren worden gecombineerd, waardoor deze twee adressen ook als match worden gezien. Wel is hiervan de score lager.
 
 De structuur van het teruggegeven XML-document is als volgt:
 ```xml
@@ -60,13 +60,13 @@ De structuur van het teruggegeven XML-document is als volgt:
         <doc>
            <str name="type">adres</str>
            <str name="weergavenaam">Hofstraat 110, 7311KZ Apeldoorn</str>
-           <str name="id">adr-2009603</str>
-           <float name="score">9.846547</float>
+           <str name="id">adr-0200010000090244-0200200000007079</str>
+           <float name="score">44.75431</float>
         </doc>
         ...
     </result>
     <lst name="highlighting">
-        <lst name="adr-2009603">
+        <lst name="adr-0200010000090244-0200200000007079">
             <arr name="suggest">
                 <str>&lt;b&gt;Hofstraat&lt;/b&gt; &lt;b&gt;110&lt;/b&gt;, 7311KZ Apeldoorn</str>
             </arr>
@@ -100,16 +100,16 @@ Deze bevraging levert de volgende resultaten op:
 
 ID | Type | Weergavenaam
 --- | --- | ---
-adr-2020479 | adres | Laan van Westenenk 701, 7334DP Apeldoorn
-adr-7062487 | adres | Laan van Wateringse Veld 701, 2548BN 's-Gravenhage
+adr-0200010000130331-0200200000075716 | adres | Laan van Westenenk 701, 7334DP Apeldoorn
+adr-0518010000750686-0518200000750685 | adres | Laan van Wateringse Veld 701, 2548BN 's-Gravenhage
+adr-0363010000848851-0363200000307140 | adres | Van Woustraat 70-1, 1073LN Amsterdam
 
 Hierbij vallen een aantal zaken op:
 * Er is gezocht op “ln”, maar er worden resultaten met “laan” teruggegeven.
 * Er is gezocht op “west”, maar er wordt een resultaat met “w” teruggegeven.
+* Tevens wordt er een postcode met 'ln' teruggegeven.
 
-Beide zijn het gevolg van het toepassen van synoniemen. “Ln” is een synoniem van “laan” en “w” van “west”. In het eerste geval is dit gewenst en in het tweede geval is dit onbedoeld. Aangezien de teruggegeven resultaten suggesties zijn, is dit acceptabel. Een generieke service als Locatieserver weet immers niet met welk doel de zoekvraag is gesteld. In andere gevallen, bijv. wanneer er gebruik wordt gemaakt van PTT-afkortingen, is het wel gewenst dat “west” en “w” uitwisselbaar zijn, maar alleen in die richting. Het is mogelijk om Solr op deze manier in te richten, maar in het geval van straatnamen (en in mindere mate plaatsnamen) hebben bepaalde ontwerpkeuzes veel impact op het uiteindelijke resultaat. Het ontwikkelteam staat open voor suggesties van de klankbordgroep om Locatieserver beter te tunen.
-
-Merk op dat afgekorte straatnamen nog niet vindbaar zijn, omdat deze in het onderliggende ETL-proces gegenereerd moeten worden. De gebruikte dataset is dezelfde dataset als van de oude geocodeerservice. Alleen de verkorte straatnamen die in de BAG als zodanig zijn opgenomen, kunnen op dit moment worden gezocht.
+De eerste twee zijn het gevolg van het toepassen van synoniemen. “Ln” is een synoniem van “laan” en “w” van “west”. In het eerste geval is dit gewenst en in het tweede geval is dit onbedoeld. Aangezien de teruggegeven resultaten suggesties zijn, is dit acceptabel. Een generieke service als Locatieserver weet immers niet met welk doel de zoekvraag is gesteld. In andere gevallen, bijv. wanneer er gebruik wordt gemaakt van PTT-afkortingen, is het wel gewenst dat “west” en “w” uitwisselbaar zijn, maar alleen in die richting. Het is mogelijk om Solr op deze manier in te richten, maar in het geval van straatnamen (en in mindere mate plaatsnamen) hebben bepaalde ontwerpkeuzes veel impact op het uiteindelijke resultaat. Het ontwikkelteam staat open voor suggesties van de klankbordgroep om Locatieserver beter te tunen.
 
 Voorbeeld met filtering op type en sortering op afstand:
 
@@ -119,11 +119,11 @@ Deze bevraging levert 2500 resultaten op, namelijk alle woonplaatsen. De eerste 
 
 ID | Type | Weergavenaam
 --- | --- | ---
-wpl-1176 | woonplaats | Apeldoorn, Apeldoorn, Gelderland
-wpl-1177 | woonplaats | Wenum Wiesel, Apeldoorn, Gelderland
-wpl-1184 | woonplaats | Beemte Broekland, Apeldoorn, Gelderland
-wpl-1174 | woonplaats | Ugchelen, Apeldoorn, Gelderland
-wpl-258 | woonplaats | Teuge, Voorst, Gelderland
+wpl-3560 | woonplaats | Apeldoorn, Apeldoorn, Gelderland
+wpl-3561 | woonplaats | Wenum Wiesel, Apeldoorn, Gelderland
+wpl-2254 | woonplaats | Beemte Broekland, Apeldoorn, Gelderland
+wpl-2256 | woonplaats | Ugchelen, Apeldoorn, Gelderland
+wpl-2610 | woonplaats | Teuge, Voorst, Gelderland
 
 De meegegeven coördinaten geven De Grift in Apeldoorn aan, vandaar dat de woonplaats Apeldoorn zelf als eerste wordt gevonden. Merk op dat de woonplaatsen in de database worden weergegeven als centroïden, dus het eerste resultaat hoeft niet de woonplaats te zijn waar de coördinaten zich in bevinden, maar is de dichtstbijzijde woonplaatscentroïde.
 
@@ -132,7 +132,7 @@ De lookup service wordt ontsloten via het lookup-endpoint.
 
 Voorbeeld:
 
-`http://geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-2009603`
+`http://geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-0200010000090244-0200200000007079`
 
 Betekenis parameters:
 * id: hiermee kan het ID van het te zoeken object worden opgegeven, wat wordt teruggegeven door de suggest service.
@@ -144,21 +144,32 @@ Het teruggegeven XML-document is als volgt:
 <response>
     <result name="response" numFound="1" start="0" maxScore="15.635088">
         <doc>
-            <str name="identificatie">2009603</str>
-            <str name="postcode">7311KZ</str>
+            <str name="bron">BAG</str>
+            <str name="woonplaatscode">3560</str>
             <str name="type">adres</str>
             <str name="woonplaatsnaam">Apeldoorn</str>
-            <str name="provincienaam">Gelderland</str>
-            <str name="geometrie_ll">POINT(5.9624421724224 52.2117336813526)</str>
+            <str name="huis_nlt">110</str>
+            <str name="openbareruimtetype">Weg</str>
+            <str name="gemeentecode">0200</str>
             <str name="weergavenaam">Hofstraat 110, 7311KZ Apeldoorn</str>
-            <str name="huisnummer">110</str>
-            <str name="geometrie_rd">POINT(194315.783 469449.074)</str>
-            <str name="id">adr-2009603</str>
-            <str name="straatnaam">Hofstraat</str>
+            <str name="straatnaam_verkort">Hofstr</str>
+            <str name="id">adr-0200010000090244-0200200000007079</str>
             <str name="gemeentenaam">Apeldoorn</str>
+            <str name="identificatie">0200010000090244-0200200000007079</str>
+            <str name="openbareruimte_id">0200300022471548</str>
+            <str name="provinciecode">PV25</str>
+            <str name="postcode">7311KZ</str>
+            <str name="provincienaam">Gelderland</str>
+            <arr name="centroide_ll">
+            <str>POINT(5.9624421724224 52.2117336813526)</str></arr>
+            <str name="geometrie_ll">POINT(5.9624421724224 52.2117336813526)</str>
+            <str name="nummeraanduiding_id">0200200000007079</str>
+            <str name="adresseerbaarobject_id">0200010000090244</str>
+            <int name="huisnummer">110</int>
+            <str name="provincieafkorting">GD</str>
+            <str name="geometrie_rd">POINT(194315.783 469449.074)</str>
             <str name="centroide_rd">POINT(194315.783 469449.074)</str>
-            <str name="centroide_ll">POINT(5.9624421724224 52.2117336813526)</str>
-            <float name="score">15.635088</float>
+            <str name="straatnaam">Hofstraat</str>
         </doc>
     </result>
 </response>
