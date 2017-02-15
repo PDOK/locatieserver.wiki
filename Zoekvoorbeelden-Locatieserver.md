@@ -1,6 +1,4 @@
-#Zoekvoorbeelden Locatieserver
-
-In dit document wordt een aantal voorbeelden gegeven van zoekvoorbeelden van Locatieserver. Dit is de nieuwe versie van de PDOK geocodeerservice. Als demo voor de Locatieserver-klankbordgroep worden twee services beschikbaar gesteld, nl. een endpoint waar de zoekvragen voor Locatieserver aan gesteld kunnen worden en een versie van de PDOK-viewer waarin een tweede zoekbox is opgenomen waarmee in de Locatieserver gezocht kan worden, naast de zoekbox voor de oude geocoder.
+In dit document wordt een aantal voorbeelden gegeven van zoekvoorbeelden van Locatieserver. Dit is de nieuwe versie van de PDOK geocodeerservice.
 
 URL’s:
 * PDOK-viewer: http://pdokviewer.pdok.nl/
@@ -50,7 +48,7 @@ adr-0200010000090244-0200200000007079 | adres | Hofstraat 110, 7311KZ Apeldoorn
 adr-0166010000019274-0166200000019274 | adres | Hofstraat 110, 8261BP Kampen
 adr-0462010000000293-0462200000000293 | adres | Hofstraat 110, 1779CG Den Oever
 
-Tevens worden twee andere adressen in dezelfde straat in Kampen teruggegeven met huisnummer '11-01' en '11-02'. Dit heeft er mee te maken dat bij het indexeren huisnummers, -letters en -toevoegingen op verschillende manieren worden gecombineerd, waardoor deze twee adressen ook als match worden gezien. Wel is hiervan de score lager.
+Tevens worden twee andere adressen in dezelfde straat in Kampen teruggegeven met huisnummer '11-01' en '11-02'. Dit heeft er mee te maken dat bij het indexeren huisnummers, -letters en -toevoegingen op verschillende manieren worden gecombineerd, waardoor deze twee adressen ook als match worden gezien. Wel is hiervan de score lager. In een toekomstige versie zal dit worden verwijderd.
 
 De structuur van het teruggegeven XML-document is als volgt:
 ```xml
@@ -89,9 +87,6 @@ Betekenis XML-elementen:
 
 De spellcheck en collations worden niet gebruikt. Aan de inrichting hiervan is nog geen aandacht besteed. Deze worden gevuld wanneer er weinig resultaten gevonden zijn. Een collation is een alternatieve query met de spellcheck resultaten.
 
-Opmerkingen:
-* Er is vooralsnog voor gekozen om de Politie-sortering aan te houden. Hiermee worden de zoekresultaten eerst gesorteerd op het type (gemeente, woonplaats, weg, adres) en daarna pas op score.
-
 <a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=ln%20v%20west%20701" target="_new">Voorbeeld met synoniemen</a>:
 
 `http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=ln%20v%20west%20701`
@@ -111,11 +106,11 @@ Hierbij vallen een aantal zaken op:
 
 De eerste twee zijn het gevolg van het toepassen van synoniemen. “Ln” is een synoniem van “laan” en “w” van “west”. In het eerste geval is dit gewenst en in het tweede geval is dit onbedoeld. Aangezien de teruggegeven resultaten suggesties zijn, is dit acceptabel. Een generieke service als Locatieserver weet immers niet met welk doel de zoekvraag is gesteld. In andere gevallen, bijv. wanneer er gebruik wordt gemaakt van PTT-afkortingen, is het wel gewenst dat “west” en “w” uitwisselbaar zijn, maar alleen in die richting. Het is mogelijk om Solr op deze manier in te richten, maar in het geval van straatnamen (en in mindere mate plaatsnamen) hebben bepaalde ontwerpkeuzes veel impact op het uiteindelijke resultaat. Het ontwikkelteam staat open voor suggesties van de klankbordgroep om Locatieserver beter te tunen.
 
-<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=(type:woonplaats)&lat=52.21179&lon=5.96247" target="_new">Voorbeeld met filtering op type en sortering op afstand</a>:
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=type:woonplaats&lat=52.21179&lon=5.96247" target="_new">Voorbeeld met filtering op type en sortering op afstand</a>:
 
-`http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=(type:woonplaats)&lat=52.21179&lon=5.96247`
+`http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=type:woonplaats&lat=52.21179&lon=5.96247`
 
-Deze bevraging levert 2500 resultaten op, namelijk alle woonplaatsen. De eerste 5 resultaten zijn:
+Deze bevraging levert 2501 resultaten op, namelijk alle woonplaatsen. De eerste 5 resultaten zijn:
 
 ID | Type | Weergavenaam
 --- | --- | ---
@@ -160,14 +155,11 @@ Het teruggegeven XML-document is als volgt:
             <str name="provinciecode">PV25</str>
             <str name="postcode">7311KZ</str>
             <str name="provincienaam">Gelderland</str>
-            <arr name="centroide_ll">
-            <str>POINT(5.9624421724224 52.2117336813526)</str></arr>
-            <str name="geometrie_ll">POINT(5.9624421724224 52.2117336813526)</str>
+            <str name="centroide_ll">POINT(5.96244217 52.21173368)</str>
             <str name="nummeraanduiding_id">0200200000007079</str>
             <str name="adresseerbaarobject_id">0200010000090244</str>
             <int name="huisnummer">110</int>
             <str name="provincieafkorting">GD</str>
-            <str name="geometrie_rd">POINT(194315.783 469449.074)</str>
             <str name="centroide_rd">POINT(194315.783 469449.074)</str>
             <str name="straatnaam">Hofstraat</str>
         </doc>
@@ -180,6 +172,7 @@ Ook hier wordt een response-document teruggegeven, met daarin de resultaten. Het
 Opmerkingen:
 * Alleen de attributen waarvoor een waarde bekend is, worden teruggegeven. Hier ontbreekt bijv. het attribuut “toevoeging”.
 * De sortering van de attributen is willekeurig.
+* De geometrievelden (geometrie_rd en geometrie_ll) worden niet standaard teruggegeven, omdat deze soms veel data kunnen bevatten (nu woonplaatsen en gemeenten, later ook bij wegen). Ze kunnen worden opgevraagd door de queryparameter fl=* aan het request mee te geven.
 
 ##Vrije geocodeerservice
 De vrije geocodeerservice wordt ontsloten via het free-endpoint. Deze wordt in dit document niet verder behandeld.
@@ -196,8 +189,6 @@ postcode | pcd | punt (centroïde van de omvattende adressen)
 adres | adr | punt
 
 Als basis wordt het oude geocodeerschema gebruikt. Dit is een afgeleide van het volledige BAG-schema. Hierdoor ontbreken zaken, zoals BAG ID’s, nevenadressen, etc. Voor BAG ID’s, gemeentecodes, e.d. is het attribuut “identificatie” gereserveerd.
-
-Ook zitten afgekorte straatnamen niet in de index, voor zover ze geen zelfstandig woord zijn. “Hofstr” zit niet in de index, maar “Ln” wel. Toevallig kan via het suggest-endpoint wel worden gezocht op “hofstr”, omdat bij het indexeren ingekorte zoektermen worden opgeslagen (edge ngrams).
 
 Bij het indexeren wordt wel rekening gehouden met de volgende zaken:
 * Hoofdletter-ongevoelig;
@@ -217,15 +208,15 @@ Bij het indexeren wordt wel rekening gehouden met de volgende zaken:
 * Spaties: ieder woord in de databron of zoekvraag wordt als een aparte zoekterm gezien.
 
 ##Sortering resultaten
-De sortering van de resultaten van de suggest en vrije geocodeerservices wordt op de volgende manier bepaald:
+De sortering van de resultaten van de suggest- en vrije geocodeerservices wordt op de volgende manier bepaald:
 
-1. Objecttype (gemeente, woonplaats, wegen, adressen);
 1. Scoreberekening Solr;
 1. Sortering huisnummers (1, 1A, 1B, 2, 2A, 3, …);
 1. Alfabetische sortering.
 
 De scoreberekening van Solr is een wiskundige berekening, welke van meerdere factoren afhangt:
-* De mate waarin de zoektermen overeenkomen me de zoekresultaten;
+* De mate waarin de zoektermen overeenkomen met de zoekresultaten;
   * Hierbij wordt de voorkeur gegeven aan korte namen, omdat dan een groter deel overeenkomt;
-  * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties), wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal dus hoger scoren dan Bilthoven of De Lier.
+  * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties), wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal dus hoger scoren dan Bilthoven of De Lier;
+  * Tevens wordt er rekening gehouden met boosting parameters.
 * Bij het meegeven van lat/lon wordt ook de afstand meegenomen.
