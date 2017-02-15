@@ -1,3 +1,5 @@
+#Zoekvoorbeelden Locatieserver
+
 In dit document wordt een aantal voorbeelden gegeven van zoekvoorbeelden van Locatieserver. Dit is de nieuwe versie van de PDOK geocodeerservice.
 
 URL’s:
@@ -24,7 +26,7 @@ De PDOK-viewer maakt alleen gebruik van het suggest- en lookup-endpoint. Deze we
 
 De suggest-service is speciaal ontworpen om grote hoeveelheden zoekvragen aan te kunnen. Vandaar dat er maar een paar velden worden teruggegeven. Verder wordt de data waarop met de suggest-service gezocht kan worden op een speciale manier geïndexeerd, zodat deze geschikt wordt voor autocomplete-functionaliteit. Deze werkwijze heet “edge ngram”. Iedere zoekterm wordt meerdere keren in de database opgeslagen, waarbij steeds één letter meer wordt toegevoegd. De naam “Hofstraat” wordt op de volgende manieren opgeslagen: “H”, “Ho”, “Hof”, “Hofs”, “Hofst”, “Hofstr”, “Hofstra”, “Hofstraa” en “Hofstraat”.
 
-De vrije geocodeerservice wordt niet via de PDOK-viewer ontsloten, maar wordt als een aparte service beschikbaar worden gesteld. Het verschil met de suggest-service is dat er in alle velden wordt gezocht. Zolang alleen de BAG via Locatieserver wordt ontsloten, is de toegevoegde waarde hiervan niet heel groot, omdat de meest relevante informatie via de weergavenaam wordt ontsloten. De weergavenaam is de tekst die in de PDOK-viewer wordt getoond wanneer een geo-object is gevonden. Wel kan bij de vrije geocodeerservice alle informatie over de gevonden objecten in één keer opgevraagd worden.
+De vrije geocodeerservice wordt niet via de PDOK-viewer ontsloten, maar wordt alleen als een aparte service beschikbaar gesteld. Het verschil met de suggest-service is dat er in alle velden wordt gezocht. Zolang alleen de BAG via Locatieserver wordt ontsloten, is de toegevoegde waarde hiervan niet heel groot, omdat de meest relevante informatie via de weergavenaam wordt ontsloten. De weergavenaam is de tekst die in de PDOK-viewer wordt getoond wanneer een geo-object is gevonden. Wel kan bij de vrije geocodeerservice alle informatie over de gevonden objecten in één keer opgevraagd worden.
 
 ##Suggest service
 De suggest service wordt ontsloten via het suggest-endpoint.
