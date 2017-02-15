@@ -63,7 +63,7 @@ Let op dat deze regels niet in het algemeen gelden. Het omzetten naar kleine let
 
 Bij het matchen zijn er enkele beperkingen. Bij gebruik van de q-parameter hoeven niet alle delen van een straat- of plaatsnaam te worden opgegeven. Dit is handig wanneer bijv. niet alle titels en voorletters bekend zijn (bijv. Plompstraat i.p.v. Wethouder D.M. Plompstraat), maar niet handig indien dit tot meerdere resultaten leidt. De zoekterm "Bolstraat" levert ook Ferdinand Bolstraat op, maar de Bolstraat heeft een hogere score.
 
-Een andere beperking is dat voorletters en --namen niet uitwisselbaar zijn, dus de "Maarten Trompstraat" kan niet worden gevonden wanneer er op de "M. Trompstraat" wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren. Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
+Een andere beperking is dat voorletters en -namen niet uitwisselbaar zijn, dus de "Maarten Trompstraat" kan niet worden gevonden wanneer er op de "M. Trompstraat" wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren. Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
 
 Bij de vrije geocoder mogen delen van straatnamen worden weggelaten. Als er wordt gezocht op "weth plompstraat", zal ook de Wethouder D.M. Plompstraat gevonden worden. Bij de unieke adressen-service is dit niet mogelijk, zoals hierboven vermeld is.
 
@@ -249,7 +249,7 @@ De URL van het request voor de lookup-service wordt als volgt opgebouwd:
 
 Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te geven van het object waar naar gezocht dient te worden. De waarde van het ID kan worden bepaald door gebruik te maken van de suggest-service, of deze kan uit een extern systeem komen waar dit ID eerder in is opgeslagen.
 
-Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Dit is niet per definitie gelijk aan het BAG-ID of het ID uit een andere dataset. De reden is dat bij het indexeren de ID's uniek gemaakt zijn. Hierbij is gebruik gemaakt van prefixen. Om te zoeken op BAG ID's kun je het beste gebruik maken van het betreffende ID veld bij de vrije geocodeerservice (bijv. `.../locatieserver/free?q=nummeraanduiding_id:xxx`).
+Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Dit is niet per definitie gelijk aan het BAG-ID of het ID uit een andere dataset. De reden is dat bij het indexeren de ID's uniek gemaakt zijn. Hierbij is gebruik gemaakt van prefixen. Om te zoeken op BAG ID's kun je het beste gebruik maken van het betreffende ID veld bij de vrije geocodeerservice (bijv. `.../locatieserver/free?q=nummeraanduiding_id:xxx`, zie ook paragraaf 2.2).
 
 ## 4.2.	URL-parameters
 Verplicht:  
