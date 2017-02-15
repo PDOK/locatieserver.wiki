@@ -69,8 +69,7 @@ Bij de vrije geocoder mogen delen van straatnamen worden weggelaten. Als er word
 
 Postcodes kunnen zowel met als zonder spatie worden opgegeven tussen de cijfers en letters. Ook mogen de letters met kleine letters worden opgegeven.
 
-Enkele woonplaatsen zijn in de synoniemenlijst opgenomen. Dit zijn "Den Bosch" voor ’s-Hertogenbosch 
-en "Den Haag" voor ’s-Gravenhage.
+Enkele woonplaatsen zijn in de synoniemenlijst opgenomen. Dit zijn "Den Bosch" voor ’s-Hertogenbosch en "Den Haag" voor ’s-Gravenhage.
 
 Voor provincies geldt dat zowel de namen als de afkortingen (Gr, Fr, etc.) opgegeven kunnen worden.
 
@@ -105,10 +104,10 @@ De URL van het request voor de suggest-service wordt als volgt opgebouwd:
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
 
 De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet worden gewijzigd.
-* fl (fieldlist): waarde = "id,weergavenaam,type". Alleen deze velden worden teruggegeven.
+* fl (fieldlist): waarde = "id,weergavenaam,type,score". Alleen deze velden worden teruggegeven.
 * df (default field): waarde = "suggest". Er wordt alleen in het suggest-veld in de index gezocht.
 
-Ook de sortering is gefixeerd. De teruggegeven objecten worden allereerst op type gesorteerd, vervolgens op de match-score, eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De volgorde van de typen is als volgt: gemeente, woonplaats, weg, postcode en adres.
+De sortering is niet langer gefixeerd, zoals voorheen. De teruggegeven objecten worden nu allereerst op de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee te geven, zie onder.
 
 ## 3.2.	URL-parameters
 Verplicht:  
@@ -121,6 +120,18 @@ Voorbeelden:
 `q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de woonplaats en gemeente De Bilt, of adressen in deze woonplaats. Let op dat bij het daadwerkelijk verzenden van het request onder water de URL-encodingregels toegepast worden, dus een spatie wordt verzonden als een plusteken.
 
 `q="Sint Jacob" Utre`: geeft o.a. adressen terug waarvan er delen achtereenvolgens beginnen met "Sint" en "Jacob", of met "St" (synoniem) en "Jacob", en waar ook een deel met "Utre" begint. Een voorbeeld is het adres St.-Jacobsstraat 200 (officiële schrijfwijze) in Utrecht.
+
+Optioneel:  
+`sort=<sortering>`
+Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde is `score desc, sortering asc, weergavenaam asc`. Door voor deze string `typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
+
+Optioneel:
+`qf=<query fields>`
+Met behulp van deze parameter kan aan bepaalde _velden_ een extra boost worden meegegeven. Hiermee kan de scoreberekening worden aangepast. De defaultwaarde is `exacte_match^1 suggest^0.5 huisnummer^0.5 huisletter^0.5 huisnummertoevoeging^0.5`. Om alleen van het suggest-veld gebruik te maken, kan `qf=suggest` worden meegegeven.
+
+Optioneel:
+`bq=<boost query>`
+Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
 
 ## 3.3.	Success response
 Wanneer er één of meerdere hits gevonden worden, wordt het volgende bericht teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
@@ -238,10 +249,7 @@ De URL van het request voor de lookup-service wordt als volgt opgebouwd:
 
 Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te geven van het object waar naar gezocht dient te worden. De waarde van het ID kan worden bepaald door gebruik te maken van de suggest-service, of deze kan uit een extern systeem komen waar dit ID eerder in is opgeslagen.
 
-Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Dit is niet gelijk aan het BAG-ID of het ID uit een andere dataset. De reden is dat bij het indexeren de ID's uniek gemaakt zijn. Hierbij is gebruik gemaakt van prefixen.
-
-De volgende parameters zijn in de lookup-service gefixeerd. Deze kunnen niet worden gewijzigd.
-* fl (fieldlist): bevat een groot aantal attributen van de gegevens die in de index zijn opgeslagen. Alleen deze velden worden teruggegeven. Dit betreft: id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,geometrie_ll,geometrie_rd,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd.
+Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Dit is niet per definitie gelijk aan het BAG-ID of het ID uit een andere dataset. De reden is dat bij het indexeren de ID's uniek gemaakt zijn. Hierbij is gebruik gemaakt van prefixen. Om te zoeken op BAG ID's kun je het beste gebruik maken van het betreffende ID veld bij de vrije geocodeerservice (bijv. `.../locatieserver/free?q=nummeraanduiding_id:xxx`).
 
 ## 4.2.	URL-parameters
 Verplicht:  
@@ -252,6 +260,12 @@ Voorbeelden:
 `id=adr-0344010000006589-0344200000128086`: geeft het bijbehorende object terug. Dit is een adres-object (type = adres) uit de BAG van het adres Europalaan 93 te Utrecht.
 
 `id= weg-0344300000000177`: geeft het bijbehorende object terug. Dit is een openbare ruimte-object (type = weg) uit de BAG van de Europalaan te Utrecht.
+
+Optioneel:
+`fl=<velden>`  
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score".
+
+Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel lat/lon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
 ## 4.3.	Success response
 Wanneer er een document met het opgegeven ID gevonden wordt, wordt het volgende bericht teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
@@ -275,21 +289,19 @@ Wanneer er een document met het opgegeven ID gevonden wordt, wordt het volgende 
         "provinciecode":"PV26",
         "postcode":"3526KP",
         "provincienaam":"Utrecht",
-        "centroide_ll":["POINT(5.10696040828139 52.0641505515119)"],
-        "geometrie_ll":"POINT(5.10696040828139 52.0641505515119)",
+        "centroide_ll":"POINT(5.10696041 52.06415055)",
         "nummeraanduiding_id":"0344200000128086",
         "adresseerbaarobject_id":"0344010000006589",
         "huisnummer":93,
         "provincieafkorting":"UT",
         "centroide_rd":"POINT(135782.745 452910.011)",
-        "geometrie_rd":"POINT(135782.745 452910.011)",
         "straatnaam":"Europalaan"}]
   }}
 ```
 
 Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten door Solr.
 
-Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data kan de volgorde wijzigen. 
+Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data of wanneer het request door een andere server wordt beantwoord, kan de volgorde wijzigen. 
 
 ## 4.4.	Error response
 Wanneer het opgegeven ID geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200.
@@ -333,14 +345,12 @@ Resultaat:
         "provinciecode":"PV26",
         "postcode":"3526KP",
         "provincienaam":"Utrecht",
-        "centroide_ll":["POINT(5.10696040828139 52.0641505515119)"],
-        "geometrie_ll":"POINT(5.10696040828139 52.0641505515119)",
+        "centroide_ll":"POINT(5.10696041 52.06415055)",
         "nummeraanduiding_id":"0344200000128086",
         "adresseerbaarobject_id":"0344010000006589",
         "huisnummer":93,
         "provincieafkorting":"UT",
         "centroide_rd":"POINT(135782.745 452910.011)",
-        "geometrie_rd":"POINT(135782.745 452910.011)",
         "straatnaam":"Europalaan"}]
   }}
 ```
@@ -356,7 +366,7 @@ De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
 
-De field list (fl) en default field (df) zijn, i.t.t. de suggest-service, niet gefixeerd. Wel is de sortering gefixeerd.
+De field list (fl) en default field (df) zijn, i.t.t. de suggest-service, niet gefixeerd.
 
 ## 5.2.	URL-parameters
 Verplicht:  
@@ -372,13 +382,21 @@ Voorbeelden:
 
 Optioneel:  
 `fl=<velden>`  
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,geometrie_ll,geometrie_rd,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score".
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score".
 
-Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven.
+Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven.Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
 Optioneel:  
 `df=<zoekveld>`  
 Hiermee wordt het default zoekveld opgegeven. Dit is het veld waar standaard in gezocht wordt, wanneer de veldnaam niet wordt meegegeven. De default-waarde is "tekst".
+
+Optioneel:  
+`sort=<sortering>`
+Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde is `score desc, sortering asc, weergavenaam asc`. Door voor deze string `typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
+
+Optioneel:
+`bq=<boost query>`
+Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
 
 ## 5.3.	Success response
 Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar bericht zoals hieronder teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
@@ -402,14 +420,12 @@ Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar beric
         "provinciecode":"PV26",
         "postcode":"3581WS",
         "provincienaam":"Utrecht",
-        "centroide_ll":["POINT(5.13287586721187 52.088841609322)"],
-        "geometrie_ll":"POINT(5.13287586721187 52.088841609322)",
+        "centroide_ll":"POINT(5.13287587 52.08884161)",
         "nummeraanduiding_id":"0344200000159102",
         "adresseerbaarobject_id":"0344010000158578",
         "huisnummer":1,
         "provincieafkorting":"UT",
         "centroide_rd":"POINT(137569.474 455650.561)",
-        "geometrie_rd":"POINT(137569.474 455650.561)",
         "straatnaam":"Bolstraat",
         "score":25.018553},
       ...]
@@ -418,7 +434,7 @@ Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar beric
 
 Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten door Solr.
 
-Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data kan de volgorde wijzigen.
+Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data of wanneer het request door een andere server wordt beantwoord, kan de volgorde wijzigen.
 
 ## 5.4.	Error response
 Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200.
@@ -451,14 +467,12 @@ Resultaat:
         "provinciecode":"PV26",
         "postcode":"3581WS",
         "provincienaam":"Utrecht",
-        "centroide_ll":["POINT(5.13287586721187 52.088841609322)"],
-        "geometrie_ll":"POINT(5.13287586721187 52.088841609322)",
+        "centroide_ll":"POINT(5.13287587 52.08884161)",
         "nummeraanduiding_id":"0344200000159102",
         "adresseerbaarobject_id":"0344010000158578",
         "huisnummer":1,
         "provincieafkorting":"UT",
         "centroide_rd":"POINT(137569.474 455650.561)",
-        "geometrie_rd":"POINT(137569.474 455650.561)",
         "straatnaam":"Bolstraat",
         "score":25.018553},
       ...]
@@ -475,16 +489,14 @@ Resultaat:
       {
         "bron":"BAG",
         "identificatie":"0344",
-        "geometrie_ll":"MULTIPOLYGON(((5.01801050787315 52.06221897319,...)))",
         "provinciecode":"PV26",
         "type":"gemeente",
         "provincienaam":"Utrecht",
-        "centroide_ll":["POINT(5.07475463304649 52.0911381278618)"],
+        "centroide_ll":"POINT(5.07475463 52.09113813)",
         "gemeentecode":"0344",
         "weergavenaam":"Gemeente Utrecht",
-        "geometrie_rd":"MULTIPOLYGON(((129682.07 452722.376,...)))",
         "provincieafkorting":"UT",
-        "centroide_rd":"POINT(133587.204770904 455921.610454715)",
+        "centroide_rd":"POINT(133587.204 455921.610)",
         "id":"gem-0344",
         "gemeentenaam":"Utrecht",
         "score":7.337367},
