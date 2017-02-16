@@ -386,6 +386,8 @@ Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default
 
 Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven.Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
+Wanneer je d.m.v. `fl=*` alle velden opvraagt, wordt de score standaard niet teruggegeven. Dit komt omdat dit een berekend veld is en niet als zodanig in de index zelf opgeslagen zit. Je kunt de score erbij opvragen door `fl=*,score` te specificeren.
+
 Optioneel:  
 `df=<zoekveld>`  
 Hiermee wordt het default zoekveld opgegeven. Dit is het veld waar standaard in gezocht wordt, wanneer de veldnaam niet wordt meegegeven. De default-waarde is "tekst".
