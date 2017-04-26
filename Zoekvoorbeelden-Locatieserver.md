@@ -1,4 +1,4 @@
-#Zoekvoorbeelden Locatieserver
+# Zoekvoorbeelden Locatieserver
 
 In dit document wordt een aantal voorbeelden gegeven van zoekvoorbeelden van Locatieserver. Dit is de nieuwe versie van de PDOK geocodeerservice.
 
@@ -10,7 +10,7 @@ URL’s:
 
 Zie hieronder voor meer uitleg over hoe de endpoints aangeroepen moeten worden.
 
-##Achtergrond
+## Achtergrond
 Locatieserver maakt gebruik van [Apache Solr](https://lucene.apache.org/solr/). Dit is een zoekmachine bedoeld om in grote hoeveelheden verschillende soorten data te kunnen zoeken. Het is in principe bedoeld voor allerlei soorten ongestructureerde informatie (NoSQL-database), maar het kan ook worden gebruikt om meer gestructureerde informatie, zoals geodata, te ontsluiten. Het kent zelfs functionaliteit om ruimtelijke vragen te stellen, bijv. het sorteren van zoekresultaten op afstand van een meegegeven coördinaat. In vergelijking met een geo-database is dit beperkt, maar voor een eerste analyse op de informatie is het voldoende. Dit past binnen de scope van een geocodeerservice.
 
 Voordat er met Solr gezocht kan worden, moet er eerst geïndexeerd worden. Dit is het proces om data te leveren aan de search engine. Bij het indexeren worden verschillende databronnen ingelezen, waarna Solr een zoekindex aanmaak. Bij het indexeren kan tevens informatie aan elkaar worden gekoppeld en verrijkt, bijv. om aan objecten een gemeente en woonplaats toe te kennen.
@@ -28,7 +28,7 @@ De suggest-service is speciaal ontworpen om grote hoeveelheden zoekvragen aan te
 
 De vrije geocodeerservice wordt niet via de PDOK-viewer ontsloten, maar wordt alleen als een aparte service beschikbaar gesteld. Het verschil met de suggest-service is dat er in alle velden wordt gezocht. Zolang alleen de BAG via Locatieserver wordt ontsloten, is de toegevoegde waarde hiervan niet heel groot, omdat de meest relevante informatie via de weergavenaam wordt ontsloten. De weergavenaam is de tekst die in de PDOK-viewer wordt getoond wanneer een geo-object is gevonden. Wel kan bij de vrije geocodeerservice alle informatie over de gevonden objecten in één keer opgevraagd worden.
 
-##Suggest service
+## Suggest service
 De suggest service wordt ontsloten via het suggest-endpoint.
 
 <a href="http://geodata.nationaalgeoregister.nl/locatieserver/suggest?wt=xml&q=hofstraat%20110" target="_new">Voorbeeld</a>:
@@ -124,7 +124,7 @@ wpl-2610 | woonplaats | Teuge, Voorst, Gelderland
 
 De meegegeven coördinaten geven De Grift in Apeldoorn aan, vandaar dat de woonplaats Apeldoorn zelf als eerste wordt gevonden. Merk op dat de woonplaatsen in de database worden weergegeven als centroïden, dus het eerste resultaat hoeft niet de woonplaats te zijn waar de coördinaten zich in bevinden, maar is de dichtstbijzijde woonplaatscentroïde.
 
-##Lookup service
+## Lookup service
 De lookup service wordt ontsloten via het lookup-endpoint.
 
 <a href="http://geodata.nationaalgeoregister.nl/locatieserver/lookup?wt=xml&id=adr-0200010000090244-0200200000007079" target="_new">Voorbeeld</a>:
@@ -176,10 +176,10 @@ Opmerkingen:
 * De sortering van de attributen is willekeurig.
 * De geometrievelden (geometrie_rd en geometrie_ll) worden niet standaard teruggegeven, omdat deze soms veel data kunnen bevatten (nu woonplaatsen en gemeenten, later ook bij wegen). Ze kunnen worden opgevraagd door de queryparameter fl=* aan het request mee te geven.
 
-##Vrije geocodeerservice
+## Vrije geocodeerservice
 De vrije geocodeerservice wordt ontsloten via het free-endpoint. Deze wordt in dit document niet verder behandeld.
 
-##Vulling
+## Vulling
 Op dit moment bevat de testomgeving van Locatieserver de volgende data:
 
 Type | ID-prefix | Geometrie
@@ -209,7 +209,7 @@ Bij het indexeren wordt wel rekening gehouden met de volgende zaken:
 * Leestekens-ongevoelig;
 * Spaties: ieder woord in de databron of zoekvraag wordt als een aparte zoekterm gezien.
 
-##Sortering resultaten
+## Sortering resultaten
 De sortering van de resultaten van de suggest- en vrije geocodeerservices wordt op de volgende manier bepaald:
 
 1. Scoreberekening Solr;
