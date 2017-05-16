@@ -136,6 +136,12 @@ Optioneel:
 `sort=<sortering>`
 Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde is `score desc, sortering asc, weergavenaam asc`. Door voor deze string `typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
 
+De betekenis van de velden is als volgt:
+* score: de door Solr berekende score. Zie paragraaf 6.1 vor meer informatie.
+* sortering: aanvullende sortering voor adressen o.b.v. huisnummers + huisletters, alsmede voor percelen o.b.v. secties en perceelnummers.
+* weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject op een eenduidige manier mee te beschrijven.
+* typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen. Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente, woonplaats, weg, postcode, adres).
+
 Optioneel:
 `qf=<query fields>`
 Met behulp van deze parameter kan aan bepaalde _velden_ een extra boost worden meegegeven. Hiermee kan de scoreberekening worden aangepast. De defaultwaarde is `exacte_match^1 suggest^0.5 huisnummer^0.5 huisletter^0.5 huisnummertoevoeging^0.5`. Om alleen van het suggest-veld gebruik te maken, kan `qf=suggest` worden meegegeven.
@@ -411,6 +417,12 @@ Optioneel:
 `sort=<sortering>`
 Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde is `score desc, sortering asc, weergavenaam asc`. Door voor deze string `typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
 
+De betekenis van de velden is als volgt:
+* score: de door Solr berekende score. Zie paragraaf 6.1 vor meer informatie.
+* sortering: aanvullende sortering voor adressen o.b.v. huisnummers + huisletters, alsmede voor percelen o.b.v. secties en perceelnummers.
+* weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject op een eenduidige manier mee te beschrijven.
+* typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen. Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente, woonplaats, weg, postcode, adres).
+
 Optioneel:
 `bq=<boost query>`
 Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
@@ -532,3 +544,13 @@ Resultaat:
 ```
 
 Nu is het duidelijk wat er gebeurt als tussen de zoektermen geen "and" wordt opgegeven. Dan wordt de default logical operator "or" toegepast. Alle objecten die Bolstraat of Utrecht bevatten worden teruggegeven. Combinaties hebben uiteraard wel een hogere score, dus de straat Bolstraat in Utrecht zal de weg met de hoogste score zijn in het zoekresultaat, na de gemeente en woonplaatsen. Maar ook andere adressen in Utrecht, of de woonplaats Utrecht, of zelfs de adressen aan de Ferdinand Bolstraat in Amsterdam worden teruggegeven, omdat ze met de zoektermen matchen.
+
+# 6.	Bijzonderheden
+
+## 6.1.	Scoreberekening Solr
+De scoreberekening van Solr is een wiskundige berekening, welke van meerdere factoren afhangt:
+* De mate waarin de zoektermen overeenkomen met de zoekresultaten;
+  * Hierbij wordt de voorkeur gegeven aan korte namen, omdat dan een groter deel overeenkomt;
+  * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties), wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal dus hoger scoren dan Bilthoven of De Lier;
+  * Tevens wordt er rekening gehouden met boosting parameters.
+* Bij het meegeven van lat/lon wordt ook de afstand meegenomen.
