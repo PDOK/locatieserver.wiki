@@ -1,12 +1,12 @@
 # Inleiding
-Dit document beschrijft de API van Locatieserver, de geocodeerservice van [PDOK](http://www.pdok.nl). Alle ondersteunde endpoints die via deze service beschikbaar komen, worden hier beschreven. Het doel van dit document is om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen aanspreken. Als search engine wordt [Apache Solr](http://lucene.apache.org/solr/) gebruikt.
+Dit document beschrijft de API van Locatieserver, de geocodeerservice van [PDOK](https://www.pdok.nl). Alle ondersteunde endpoints die via deze service beschikbaar komen, worden hier beschreven. Het doel van dit document is om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen aanspreken. Als search engine wordt [Apache Solr](https://lucene.apache.org/solr/) gebruikt.
 
 De dienst Locatieserver ontsluit op dit moment 3 services, die ieder een eigen endpoint hebben, nl:
 * suggest: bedoeld om dynamisch locaties te vinden, bijv. d.m.v. autocomplete;
 * lookup: bedoeld om gedetailleerde informatie over één object op te vragen;
 * free: bedoeld als "klassieke" geocodeerservice.
 
-De URL is als volgt: `http://geodata.nationaalgeoregister.nl/locatieserver/<versie>/<endpoint>`.
+De URL is als volgt: `https://geodata.nationaalgeoregister.nl/locatieserver/<versie>/<endpoint>`.
 
 Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen uit de Digitale Kadastrale Kaart (DKK) opgenomen. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt ook versie 2 geserveerd.
 
@@ -16,42 +16,42 @@ Leeswijzer:
 
 1. Allereerst worden de generieke parameter van de Solr-services beschreven;
 2. Vervolgens wordt een beschrijving geven van de algemene zoektermen;
-3. Hierna wordt de suggest-service beschreven;
-4. gevolgd door de lookup-service;
-5. en tenslotte door de vrije geocoder-service.
+3. Hierna wordt de suggest-service beschreven, ...
+4. ... gevolgd door de lookup-service ...
+5. ... en tenslotte door de vrije geocoder-service.
 
 # 1.	Generieke parameters Solr-services
 Een aantal parameters van de services die gebruik maken van Solr zijn generiek.
 
 ## 1.1.	URL-parameters
-Optioneel:
-`rows=<aantal>`
+Optioneel: `rows=<aantal>`
+
 Hiermee wordt opgegeven wat het maximale aantal rijen (ofwel resultaten) is dat teruggegeven moet worden op deze bevraging. De default-waarde is "10".
 
-Optioneel:
-`start=<index>`
+Optioneel: `start=<index>`
+
 Hiermee wordt opgegeven wat de index is van het eerste resultaat dat teruggegeven wordt. Dit is zero-based. In combinatie met de rows-parameter kunnen deze services gepagineerd worden bevraagd. De default-waarde is "0".
 
-Optioneel:
-`wt=<formaat>`
+Optioneel: `wt=<formaat>`
+
 Hiermee wordt opgegeven wat het outputformaat is van de bevraging. Geldige waarden zijn "json" en "xml". De default-waarde is "json".
 
-Optioneel:
-`indent=<waarde>`
+Optioneel: `indent=<waarde>`
+
 Hiermee kan worden opgegeven of de teruggegeven JSON ingesprongen (geïndenteerd) moet worden. Geldige waarden zijn "true" en "false". De default-waarde is "false".
 
-Optioneel:
-`lat=<latitude>`
-`lon=<longitude>`
+Optioneel: `lat=<latitude>&lon=<longitude>`
+
 Hiermee kan een coördinaat (in lat/lon, ofwel WGS84) worden opgegeven. Met behulp van deze parameters worden de gevonden zoekresultaten gesorteerd op afstand van het meegegeven punt. Wanneer de locatie van de gebruiker bekend is, kan op deze manier effectiever worden gezocht.
 
 Het meegeven van een coördinaat is met name nuttig voor de suggest- en vrije geocoder-services. Hier worden meestal meerdere resultaten teruggegeven. Als decimaal scheidingsteken moet een punt worden opgegeven i.p.v. een komma.
 
 Voorbeeld: `lat=52.09&lon=5.12`
+
 De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum van Utrecht.
 
-Optioneel:
-`fq=<filter query>`
+Optioneel: `fq=<filter query>`
+
 Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan een eventuele default filter query, zoals gebruikt op endpoints van voorgaande versies, worden opgeheven.
 
 # 2.	Gebruik van zoektermen bij Solr-services
@@ -108,7 +108,7 @@ Deze service is bedoeld voor het vinden van suggesties voor verschillende geo-re
 
 ## 3.1.	Request URL
 De URL van het request voor de suggest-service wordt als volgt opgebouwd:
-`http://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=<zoektermen>`
+`https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=<zoektermen>`
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
 
@@ -196,7 +196,8 @@ Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-
 ```
 
 ## 3.5.	Voorbeelden
-<a href="http://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=%22Sint Jac%22 Utre and type:adres&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q="Sint Jac" Utre and type:adres`
+<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=%22Sint Jac%22 Utre and type:adres&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q="Sint Jac" Utre and type:adres`
+
 Resultaat:
 ```javascript
 {
@@ -219,7 +220,8 @@ Resultaat:
 
 Er zijn 107 zoekresultaten gevonden. Dit zijn allemaal adressen in de Sint Jacobsstraat in Utrecht. Bij de highlighting is te zien voor welke zoektermen er een match is. In de browser wordt dit als volgt weergegeven: **St**.-**Jacobsstraat** 300, **Utrecht** (zonder extra formattering).
 
-<a href="http://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=Utreg&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=Utreg`
+<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=Utreg&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=Utreg`
+
 Resultaat:
 ```javascript
 {
@@ -262,7 +264,7 @@ Deze service is bedoeld voor het opvragen van informatie over één geo-referent
 
 ## 4.1.	Request URL
 De URL van het request voor de lookup-service wordt als volgt opgebouwd:
-`http://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=<object-id>`
+`https://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=<object-id>`
 
 Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te geven van het object waar naar gezocht dient te worden. De waarde van het ID kan worden bepaald door gebruik te maken van de suggest-service, of deze kan uit een extern systeem komen waar dit ID eerder in is opgeslagen.
 
@@ -341,7 +343,8 @@ Wanneer het ID wordt weggelaten, wordt het volgende JSON-bericht teruggestuurd m
 ```
 
 ## 4.5.	Voorbeelden
-<a href="http://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=adr-bf54db721969487ed33ba84d9973c702&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=adr-bf54db721969487ed33ba84d9973c702`
+<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=adr-bf54db721969487ed33ba84d9973c702&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=adr-bf54db721969487ed33ba84d9973c702`
+
 Resultaat:
 ```javascript
 {
@@ -381,7 +384,7 @@ Deze service is bedoeld voor het vinden van zo goed mogelijke matches voor alle 
 
 ## 5.1.	Request URL
 De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:
-`http://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=<zoektermen>`
+`https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=<zoektermen>`
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
 
@@ -476,7 +479,8 @@ Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-
 ```
 
 ## 5.5.	Voorbeelden
-<a href="http://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat and Utrecht and type:adres&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat and Utrecht and type:adres`
+<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat and Utrecht and type:adres&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat and Utrecht and type:adres`
+
 Resultaat:
 ```javascript
 {
@@ -514,7 +518,8 @@ Resultaat:
 
 Er zijn 165 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen worden hier niet teruggegeven, omdat er is gezocht op type=adres.
 
-<a href="http://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat Utrecht&indent=true" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat Utrecht`
+<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat Utrecht&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat Utrecht`
+
 Resultaat:
 ```javascript
 {
