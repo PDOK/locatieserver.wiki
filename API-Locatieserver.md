@@ -8,7 +8,7 @@ De dienst Locatieserver ontsluit op dit moment 3 services, die ieder een eigen e
 
 De URL is als volgt: `https://geodata.nationaalgeoregister.nl/locatieserver/<versie>/<endpoint>`.
 
-Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen uit de Digitale Kadastrale Kaart (DKK) opgenomen. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt ook versie 2 geserveerd.
+Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen uit de Digitale Kadastrale Kaart (DKK) opgenomen. Daarnaast is hier begin 2018 het Nationaal Wegen Bestand (NWB) aan toegevoegd. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt ook versie 2 geserveerd.
 
 Wanneer een geo-referentieobject (bijv. een adres of woonplaats) d.m.v. intypen gezocht moet worden, dan moet de suggest-service gebruikt worden. Deze is geschikt voor toepassingen die gebruik maken van autocomplete, vanwege de (relatief) kleine antwoorden en het gebruik van highlighting. Wanneer hiervan een object geselecteerd wordt, kan het ID-property van één van de teruggegeven objecten worden gebruikt om meer informatie op te vragen d.m.v. de lookup-service. De vrije geocodeerservice (het "free" endpoint) is bedoeld voor het klassieke geocoderen, waarbij een string (een adres, e.d.) wordt meegegeven en een lijst met matches wordt teruggegeven. De vrije geocodeerservice komt het meest overeen met de functionaliteit van de oude PDOK geocoder. Voor meer informatie zie de inleidende teksten in de hoofdstukken voor de suggest-, lookup- en vrije geocoderservices.
 
@@ -87,10 +87,12 @@ Geldige waarden voor type zijn:
 * weg;
 * postcode;
 * adres;
+* hectometerpaal;
 * perceel.
 
 Geldige waarden voor bron zijn:
 * BAG: Basisregistratie Adressen en Gebouwen;
+* NWB: Nationaal Wegen Bestand;
 * DKK: Digitale Kadastrale Kaart.
 
 ## 2.2.	Gebruik van de Solr q-parameter
@@ -282,7 +284,7 @@ Voorbeelden:
 
 Optioneel:
 `fl=<velden>`
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd". In versie 2 van het lookup-endpoint worden de attributen die met de kadastrale kaart te maken hebben niet teruggegeven.
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,hectometernummer,zijde,hectometerletter". In versie 2 van het lookup-endpoint worden de attributen die met de kadastrale kaart te maken hebben niet teruggegeven.
 
 Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel lat/lon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 

@@ -201,6 +201,7 @@ weg (BAG openbare ruimte) | weg | punt (centroïde van de omvattende adressen) |
 postcode | pcd | punt (centroïde van de omvattende adressen) | ja
 adres | adr | punt | ja
 perceel | pcl | vlak | nee
+hectometerpaal | hmp | punt | nee
 
 Om percelen op te vragen met de suggest- en free-services dient de query parameter `fq=*:*` te worden toegevoegd.
 
