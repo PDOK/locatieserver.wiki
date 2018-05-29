@@ -93,7 +93,12 @@ Geldige waarden voor type zijn:
 Geldige waarden voor bron zijn:
 * BAG: Basisregistratie Adressen en Gebouwen;
 * NWB: Nationaal Wegen Bestand;
+* BAG/NWB: BAG openbareruimtes die gekoppeld zijn met NWB wegen;
 * DKK: Digitale Kadastrale Kaart.
+
+Als je bron:BAG of bron:NWB invult krijg je ook alle BAG/NWB resultaten.  
+Als je bron:BAG/NWB invult krijg je ook alle bron:BAG en bron:NWB resultaten.  
+Als je bron:"BAG/NWB" invult krijg je alleen de bron:BAG/NWB resultaten.  
 
 ## 2.2.	Gebruik van de Solr q-parameter
 Met Solr wordt in principe de q-parameter gebruikt om de zoekvraag te stellen. Het is mogelijk om complexe queries samen te stellen. De meest relevante mogelijkheden zijn:
