@@ -118,7 +118,7 @@ De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet wo
 * fl (fieldlist): waarde = "id,weergavenaam,type,score". Alleen deze velden worden teruggegeven.
 * df (default field): waarde = "suggest". Er wordt alleen in het suggest-veld in de index gezocht.
 
-De sortering is niet langer gefixeerd, zoals voorheen. De teruggegeven objecten worden nu allereerst op de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee te geven, zie onder.
+De sortering is niet gefixeerd. De teruggegeven objecten worden nu allereerst op de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee te geven, zie onder.
 
 In de suggest-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de BAG-objecten. Om ook percelen op te vragen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de free-service.
 
