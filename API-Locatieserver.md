@@ -52,7 +52,8 @@ De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum v
 
 Optioneel: `fq=<filter query>`
 
-Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan een eventuele default filter query, zoals gebruikt op endpoints van voorgaande versies, worden opgeheven.
+Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan een eventuele default filter query, zoals gebruikt op endpoints van voorgaande versies, worden opgeheven.  
+Standaard is het filter ingesteld om alleen gemeentes, woonplaatsen, wegen, postcodes, en adressen terug te geven.
 
 # 2.	Gebruik van zoektermen bij Solr-services
 Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk. Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen op te geven. Bij de lookup-service wordt de id-parameter gebruikt (alleen voor de unieke ID).
