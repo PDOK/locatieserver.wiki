@@ -191,7 +191,7 @@ Opmerkingen:
 De vrije geocodeerservice wordt ontsloten via het free-endpoint. Deze wordt in dit document niet verder behandeld.
 
 ## Vulling
-Op dit moment bevat de testomgeving van Locatieserver de volgende data:
+Op dit moment bevat de Locatieserver de volgende data:
 
 Type | ID-prefix | Geometrie | Standaard beschikbaar in suggest en free
 --- | --- | --- | ---
@@ -203,7 +203,7 @@ adres | adr | punt | ja
 perceel | pcl | vlak | nee
 hectometerpaal | hmp | punt | nee
 
-Om percelen op te vragen met de suggest- en free-services dient de query parameter `fq=*:*` te worden toegevoegd.
+Om percelen of hectometerpalen op te vragen met de suggest- en free-services dient de query parameter `fq=*:*` te worden toegevoegd.
 
 Bij het indexeren wordt wel rekening gehouden met de volgende zaken:
 * Hoofdletter-ongevoelig;
