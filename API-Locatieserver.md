@@ -126,7 +126,7 @@ De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet wo
 
 De sortering is niet gefixeerd. De teruggegeven objecten worden nu allereerst op de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee te geven, zie onder.
 
-In de suggest-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de BAG-objecten. Om ook percelen op te vragen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de free-service.
+In de suggest-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen. Om ook de andere types op te vragen, zoals percelen of hectometerpalen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de free-service.
 
 ## 3.2.	URL-parameters
 Verplicht:
