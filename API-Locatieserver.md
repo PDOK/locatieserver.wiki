@@ -398,7 +398,7 @@ Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen m
 
 De field list (fl) en default field (df) zijn, i.t.t. de suggest-service, niet gefixeerd.
 
-In de free-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de BAG-objecten. Om ook percelen op te vragen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de suggest-service.
+In de free-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen. Om ook de andere types op te vragen, zoals percelen of hectometerpalen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de suggest-service.
 
 ## 5.2.	URL-parameters
 Verplicht:
