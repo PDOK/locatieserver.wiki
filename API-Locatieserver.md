@@ -8,7 +8,7 @@ De dienst Locatieserver ontsluit op dit moment 3 services, die ieder een eigen e
 
 De URL is als volgt: `https://geodata.nationaalgeoregister.nl/locatieserver/<versie>/<endpoint>`.
 
-Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen uit de Digitale Kadastrale Kaart (DKK) opgenomen. Daarnaast is hier begin 2018 het Nationaal Wegen Bestand (NWB) aan toegevoegd. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt ook versie 2 geserveerd.
+Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen uit de Digitale Kadastrale Kaart (DKK) opgenomen en medio 2018 een aantal andere datasets, zoals het Nationaal Wegen Bestand (NWB), bestuurlijke grenzen, CBS wijken en buurten en appartementsrechten. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt versie 2 geserveerd. Dit i.v.m. backward compatibility.
 
 Wanneer een geo-referentieobject (bijv. een adres of woonplaats) d.m.v. intypen gezocht moet worden, dan moet de suggest-service gebruikt worden. Deze is geschikt voor toepassingen die gebruik maken van autocomplete, vanwege de (relatief) kleine antwoorden en het gebruik van highlighting. Wanneer hiervan een object geselecteerd wordt, kan het ID-property van één van de teruggegeven objecten worden gebruikt om meer informatie op te vragen d.m.v. de lookup-service. De vrije geocodeerservice (het "free" endpoint) is bedoeld voor het klassieke geocoderen, waarbij een string (een adres, e.d.) wordt meegegeven en een lijst met matches wordt teruggegeven. De vrije geocodeerservice komt het meest overeen met de functionaliteit van de oude PDOK geocoder. Voor meer informatie zie de inleidende teksten in de hoofdstukken voor de suggest-, lookup- en vrije geocoderservices.
 
@@ -38,7 +38,7 @@ Hiermee wordt opgegeven wat het outputformaat is van de bevraging. Geldige waard
 
 Optioneel: `indent=<waarde>`
 
-Hiermee kan worden opgegeven of de teruggegeven JSON ingesprongen (geïndenteerd) moet worden. Geldige waarden zijn "true" en "false". De default-waarde is "false".
+Hiermee kan worden opgegeven of de teruggegeven JSON ingesprongen (geïndenteerd) moet worden. Geldige waarden zijn "true" en "false". De default-waarde is "true".
 
 Optioneel: `lat=<latitude>&lon=<longitude>`
 
@@ -52,8 +52,7 @@ De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum v
 
 Optioneel: `fq=<filter query>`
 
-Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan een eventuele default filter query, zoals gebruikt op endpoints van voorgaande versies, worden opgeheven.  
-Standaard is het filter ingesteld om alleen gemeentes, woonplaatsen, wegen, postcodes, en adressen terug te geven.
+Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan de default filter query worden opgeheven.   Standaard is het filter ingesteld om alleen gemeentes, woonplaatsen, wegen, postcodes, en adressen terug te geven.
 
 # 2.	Gebruik van zoektermen bij Solr-services
 Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk. Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen op te geven. Bij de lookup-service wordt de id-parameter gebruikt (alleen voor de unieke ID).
@@ -97,8 +96,8 @@ Geldige waarden voor bron zijn:
 * BAG/NWB: BAG openbareruimtes die gekoppeld zijn met NWB wegen;
 * DKK: Digitale Kadastrale Kaart.
 
-Als je bron:BAG of bron:NWB invult krijg je ook alle BAG/NWB resultaten.  
-Als je bron:BAG/NWB invult krijg je ook alle bron:BAG en bron:NWB resultaten.  
+Als je bron:BAG of bron:NWB invult krijg je ook alle BAG danwel NWB resultaten.  
+Als je bron:BAG/NWB invult krijg je ook alle bron:BAG en bron:NWB resultaten. Dit komt omdat leestekens standaard als een spatie worden gezien en er wordt gequeried op bron:BAG of bron:NWB.
 Als je bron:"BAG/NWB" invult krijg je alleen de bron:BAG/NWB resultaten.  
 
 ## 2.2.	Gebruik van de Solr q-parameter
@@ -416,7 +415,7 @@ Optioneel:
 `fl=<velden>`
 Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score".
 
-Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven.Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
+Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
 Wanneer je d.m.v. `fl=*` alle velden opvraagt, wordt de score standaard niet teruggegeven. Dit komt omdat dit een berekend veld is en niet als zodanig in de index zelf opgeslagen zit. Je kunt de score erbij opvragen door `fl=*,score` te specificeren.
 
