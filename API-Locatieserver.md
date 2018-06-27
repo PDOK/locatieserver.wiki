@@ -8,7 +8,7 @@ De dienst Locatieserver ontsluit op dit moment 3 services, die ieder een eigen e
 
 De URL is als volgt: `https://geodata.nationaalgeoregister.nl/locatieserver/<versie>/<endpoint>`.
 
-Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen uit de Digitale Kadastrale Kaart (DKK) opgenomen en medio 2018 een aantal andere datasets, zoals het Nationaal Wegen Bestand (NWB), bestuurlijke grenzen, CBS wijken en buurten en appartementsrechten. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt versie 2 geserveerd. Dit i.v.m. backward compatibility.
+Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen en appartementsrechten uit de Digitale Kadastrale Kaart (DKK), het Nationaal Wegen Bestand (NWB), de waterschapsgrenzen van het Waterschapshuis, de Bestuurlijke Grenzen en de wijken en buurten uit het CBS opgenomen. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt versie 2 geserveerd. Dit i.v.m. backward compatibility.
 
 Wanneer een geo-referentieobject (bijv. een adres of woonplaats) d.m.v. intypen gezocht moet worden, dan moet de suggest-service gebruikt worden. Deze is geschikt voor toepassingen die gebruik maken van autocomplete, vanwege de (relatief) kleine antwoorden en het gebruik van highlighting. Wanneer hiervan een object geselecteerd wordt, kan het ID-property van één van de teruggegeven objecten worden gebruikt om meer informatie op te vragen d.m.v. de lookup-service. De vrije geocodeerservice (het "free" endpoint) is bedoeld voor het klassieke geocoderen, waarbij een string (een adres, e.d.) wordt meegegeven en een lijst met matches wordt teruggegeven. De vrije geocodeerservice komt het meest overeen met de functionaliteit van de oude PDOK geocoder. Voor meer informatie zie de inleidende teksten in de hoofdstukken voor de suggest-, lookup- en vrije geocoderservices.
 
@@ -52,7 +52,7 @@ De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum v
 
 Optioneel: `fq=<filter query>`
 
-Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan de default filter query worden opgeheven.   Standaard is het filter ingesteld om alleen gemeentes, woonplaatsen, wegen, postcodes, en adressen terug te geven.
+Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan de default filter query worden opgeheven. De default filter is type:(gemeente OR woonplaats OR weg OR postcode OR adres)
 
 # 2.	Gebruik van zoektermen bij Solr-services
 Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk. Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen op te geven. Bij de lookup-service wordt de id-parameter gebruikt (alleen voor de unieke ID).
@@ -82,22 +82,31 @@ Voor provincies geldt dat zowel de namen als de afkortingen (Gr, Fr, etc.) opgeg
 Naast de inhoudelijke zoekvelden, zijn er ook zoekvelden die metadata bevatten. Dit betreft het objecttype / entiteit (veld: type) en de bron (veld: bron).
 
 Geldige waarden voor type zijn:
+* provincie;
 * gemeente;
 * woonplaats;
 * weg;
 * postcode;
 * adres;
+* perceel;
 * hectometerpaal;
-* perceel.
+* wijk;
+* buurt;
+* waterschapsgrens;
+* appartementsrecht.
+
 
 Geldige waarden voor bron zijn:
 * BAG: Basisregistratie Adressen en Gebouwen;
 * NWB: Nationaal Wegen Bestand;
 * BAG/NWB: BAG openbareruimtes die gekoppeld zijn met NWB wegen;
-* DKK: Digitale Kadastrale Kaart.
+* DKK: Digitale Kadastrale Kaart;
+* Bestuurlijke Grenzen;
+* CBS: Centraal Bureau voor de Statistiek;
+* HWH: Het Waterschapshuis.
 
 Als je bron:BAG of bron:NWB invult krijg je ook alle BAG danwel NWB resultaten.  
-Als je bron:BAG/NWB invult krijg je ook alle bron:BAG en bron:NWB resultaten. Dit komt omdat leestekens standaard als een spatie worden gezien en er wordt gequeried op bron:BAG of bron:NWB.
+Als je bron:BAG/NWB invult krijg je ook alle bron:BAG en bron:NWB resultaten. Dit wordt namelijk omgezet naar bron:BAG of bron:NWB.  
 Als je bron:"BAG/NWB" invult krijg je alleen de bron:BAG/NWB resultaten.  
 
 ## 2.2.	Gebruik van de Solr q-parameter
@@ -120,7 +129,6 @@ De URL van het request voor de suggest-service wordt als volgt opgebouwd:
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
 
 De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet worden gewijzigd.
-* fl (fieldlist): waarde = "id,weergavenaam,type,score". Alleen deze velden worden teruggegeven.
 * df (default field): waarde = "suggest". Er wordt alleen in het suggest-veld in de index gezocht.
 
 De sortering is niet gefixeerd. De teruggegeven objecten worden nu allereerst op de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee te geven, zie onder.
@@ -130,7 +138,7 @@ In de suggest-service kunnen standaard alleen de objecten worden bevraagd waarov
 ## 3.2.	URL-parameters
 Verplicht:
 `q=<zoektermen>`
-Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht, maar dan worden alle records in de achterliggende index teruggegeven (default-waarde is "\*:\*".
+Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht, maar dan worden alle records in de achterliggende index teruggegeven (default-waarde is "\*:\*").
 
 Voorbeelden:
 `q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
@@ -138,6 +146,10 @@ Voorbeelden:
 `q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de woonplaats en gemeente De Bilt, of adressen in deze woonplaats. Let op dat bij het daadwerkelijk verzenden van het request onder water de URL-encodingregels toegepast worden, dus een spatie wordt verzonden als een plusteken.
 
 `q="Sint Jacob" Utre`: geeft o.a. adressen terug waarvan er delen achtereenvolgens beginnen met "Sint" en "Jacob", of met "St" (synoniem) en "Jacob", en waar ook een deel met "Utre" begint. Een voorbeeld is het adres St.-Jacobsstraat 200 (officiële schrijfwijze) in Utrecht.
+
+Optioneel:
+`fl=<velden>`
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,weergavenaam,type,score".
 
 Optioneel:
 `sort=<sortering>`
@@ -155,7 +167,8 @@ Met behulp van deze parameter kan aan bepaalde _velden_ een extra boost worden m
 
 Optioneel:
 `bq=<boost query>`
-Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
+Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `'type:provincie^1.5 type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
+Voor elke boost query moet een aparte `bq=<boost>` worden gebruikt. Bijvoorbeeld: `bq=type:gemeente^1.5&bq=type:woonplaats^1.5`.
 
 ## 3.3.	Success response
 Wanneer er één of meerdere hits gevonden worden, wordt het volgende bericht teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
@@ -285,11 +298,11 @@ Hiermee wordt het object-ID opgegeven.
 Voorbeelden:
 `id=adr-bf54db721969487ed33ba84d9973c702`: geeft het bijbehorende object terug. Dit is een adres-object (type = adres) uit de BAG van het adres Europalaan 93 te Utrecht.
 
-`id= weg-fd3b1f1837e947429bd051ff16b1aa73`: geeft het bijbehorende object terug. Dit is een openbare ruimte-object (type = weg) uit de BAG van de Europalaan te Utrecht.
+`id= weg-fd3b1f1837e947429bd051ff16b1aa73`: geeft het bijbehorende object terug. Dit is een openbare ruimte-object (type = weg) uit de BAG die gekoppeld is aan een weg uit het NWB van de Europalaan te Utrecht.
 
 Optioneel:
 `fl=<velden>`
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,hectometernummer,zijde,hectometerletter". In versie 2 van het lookup-endpoint worden de attributen die met de kadastrale kaart te maken hebben niet teruggegeven.
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,volgnummer,gekoppeld_appartement,kadastrale_aanduiding,wegnummer,hectometernummer,zijde,hectometerletter,waterschapsnaam,waterschapscode,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,hectometernummer,zijde,hectometerletter". In versie 2 van het lookup-endpoint worden de attributen die met de kadastrale kaart, wijken en buurten, of waterschappen te maken hebben niet teruggegeven.
 
 Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel lat/lon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
@@ -395,7 +408,7 @@ De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:
 
 Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
 
-De field list (fl) en default field (df) zijn, i.t.t. de suggest-service, niet gefixeerd.
+Het default field (df) is, i.t.t. de suggest-service, niet gefixeerd.
 
 In de free-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen. Om ook de andere types op te vragen, zoals percelen of hectometerpalen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de suggest-service.
 
@@ -413,7 +426,7 @@ Voorbeelden:
 
 Optioneel:
 `fl=<velden>`
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score".
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,volgnummer,gekoppeld_appartement,wegnummer,hectometernummer,zijde,hectometerletter,waterschapsnaam,waterschapscode,centroide_ll,centroide_rd,boundingbox_ll,boundingbox_rd,score".
 
 Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
@@ -433,9 +446,9 @@ De betekenis van de velden is als volgt:
 * weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject op een eenduidige manier mee te beschrijven.
 * typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen. Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente, woonplaats, weg, postcode, adres).
 
-Optioneel:
-`bq=<boost query>`
-Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
+Optioneel:  `bq=<boost query>`
+Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `'type:provincie^1.5 type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
+Voor elke boost query moet een aparte `bq=<boost>` worden gebruikt. Bijvoorbeeld: `bq=type:gemeente^1.5&bq=type:woonplaats^1.5`.
 
 ## 5.3.	Success response
 Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar bericht zoals hieronder teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
