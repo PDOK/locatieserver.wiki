@@ -195,15 +195,21 @@ Op dit moment bevat de Locatieserver de volgende data:
 
 Type | ID-prefix | Geometrie | Standaard beschikbaar in suggest en free
 --- | --- | --- | ---
+provincie | pro | vlak | nee
 gemeente | gem | vlak | ja
 woonplaats | wpl | vlak | ja
-weg (BAG openbare ruimte) | weg | punt (centroïde van de omvattende adressen) | ja
+weg (BAG openbare ruimte gekoppeld met NWB wegen) | weg | lijn (uit NWB) of punt (centroïde van de omvattende adressen) | ja
 postcode | pcd | punt (centroïde van de omvattende adressen) | ja
 adres | adr | punt | ja
 perceel | pcl | vlak | nee
+appartementsrecht | app | punten (groep van gekoppelde adressen) | nee
 hectometerpaal | hmp | punt | nee
+waterschap | wsa | vlak | nee
+wijk | wij | vlak | nee
+buurt | buu | vlak | nee
 
-Om percelen of hectometerpalen op te vragen met de suggest- en free-services dient de query parameter `fq=*:*` te worden toegevoegd.
+
+Om types die niet standaard beschikbaar zijn op te vragen met de suggest- en free-services dient de query parameter `fq=*:*` te worden toegevoegd.
 
 Bij het indexeren wordt wel rekening gehouden met de volgende zaken:
 * Hoofdletter-ongevoelig;
