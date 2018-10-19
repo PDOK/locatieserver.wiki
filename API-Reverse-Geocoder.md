@@ -2,7 +2,7 @@
 
 Dit document beschrijft de API van de Reverse Geocoder service van [PDOK](https://www.pdok.nl). Het doel van dit document is om afnemers inzicht te verschaffen hoe ze de reverse geocoder endpoint van de locatieserver kunnen aanspreken. Als search engine wordt [Postgresql](https://www.postgresql.org/) gebruikt in combinatie met [Apache Solr](https://lucene.apache.org/solr/).  
 
-De URL is als volgt: `http://test.geodata.nationaalgeoregister.nl/locatieserver/revgeo`.
+De URL is als volgt: `http://geodata.nationaalgeoregister.nl/locatieserver/revgeo`.
 
 De volgende types worden ondersteund:
 
@@ -107,7 +107,7 @@ Wanneer de zoektermen geen resultaten opleveren, wordt het volgende JSON-bericht
 
 ### 1.4 Voorbeelden
 
-<a href="http://test.geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902" target="_new">Zoekterm</a>: `http://test.geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902`
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902`
 
 Resultaat:
 
@@ -184,7 +184,7 @@ Resultaat:
 
 De 10 dichtsbijzijnde adressen vanaf de `Laan van Westenenk 701, Apeldoorn`. Het punt `194195.304,465885.902` zijn de rd-coördinaten van dit adres. Omdat `rows` standaard op 10 staat worden er maar 10 resultaten teruggestuurd, en omdat `type` standaard op adres staat worden er alleen adressen teruggestuurd.
 
-<a href="http://test.geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902&type=*&rows=20&distance=50" target="_new">Zoekterm</a>: `http://test.geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902&type=*&rows=20&distance=50`
+<a href="http://geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902&type=*&rows=20&distance=50" target="_new">Zoekterm</a>: `http://geodata.nationaalgeoregister.nl/locatieserver/revgeo?X=194195.304&Y=465885.902&type=*&rows=20&distance=50`
 
 ```javascript
 {
