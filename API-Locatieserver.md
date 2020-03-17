@@ -579,3 +579,7 @@ De scoreberekening van Solr is een wiskundige berekening, welke van meerdere fac
   * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties), wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal dus hoger scoren dan Bilthoven of De Lier;
   * Tevens wordt er rekening gehouden met boosting parameters.
 * Bij het meegeven van lat/lon wordt ook de afstand meegenomen.
+
+## 6.2 Geometrie in response
+
+De geometrie objecten in de response zijn geëncodeerd in het [WKT](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) formaat.
