@@ -1,16 +1,39 @@
-# Inleiding
-Dit document beschrijft de API van Locatieserver, de geocodeerservice van [PDOK](https://www.pdok.nl). Alle ondersteunde endpoints die via deze service beschikbaar komen, worden hier beschreven. Het doel van dit document is om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen aanspreken. Als search engine wordt [Apache Solr](https://lucene.apache.org/solr/) gebruikt.
+# Locatieserver
 
-De dienst Locatieserver ontsluit op dit moment 3 services, die ieder een eigen endpoint hebben, nl:
+## Inleiding
+
+Dit document beschrijft de API van Locatieserver, de geocodeerservice van [PDOK]
+(https://www.pdok.nl). Alle ondersteunde endpoints die via deze
+service beschikbaar komen, worden hier beschreven. Het doel van dit document is
+om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen
+aanspreken. Als search engine wordt
+[Apache Solr](https://lucene.apache.org/solr/) gebruikt.
+
+De dienst Locatieserver ontsluit op dit moment 4 services,
+die ieder een eigen endpoint hebben, nl:
+
 * suggest: bedoeld om dynamisch locaties te vinden, bijv. d.m.v. autocomplete;
 * lookup: bedoeld om gedetailleerde informatie over één object op te vragen;
-* free: bedoeld als "klassieke" geocodeerservice.
+* free: bedoeld als "klassieke" geocodeerservice;
+* reverse: bedoeld om vanaf een punt de dichtsbijzijnde objecten te vinden.
 
-De URL is als volgt: `https://geodata.nationaalgeoregister.nl/locatieserver/<versie>/<endpoint>`.
+De URL is als volgt: `https://api.pdok.nl/bzk/locatieserver/search/v3_1/ui/`.
 
-Momenteel worden 2 versies ondersteund, nl. versie 2 (v2) en versie 3 (v3). Versie 1 was de oorspronkelijke geocodeerservice. Versie 2 is de versie van Locatieserver die eind 2016 live is gegaan, met daarin alleen BAG-objecten. Versie 3 is de huidige versie. Hierin zijn ook de percelen en appartementsrechten uit de Digitale Kadastrale Kaart (DKK), het Nationaal Wegen Bestand (NWB), de waterschapsgrenzen van het Waterschapshuis, de Bestuurlijke Grenzen en de wijken en buurten uit het CBS opgenomen. Wanneer het versienummer uit de URL helemaal wordt weggelaten, wordt versie 2 geserveerd. Dit i.v.m. backward compatibility.
-
-Wanneer een geo-referentieobject (bijv. een adres of woonplaats) d.m.v. intypen gezocht moet worden, dan moet de suggest-service gebruikt worden. Deze is geschikt voor toepassingen die gebruik maken van autocomplete, vanwege de (relatief) kleine antwoorden en het gebruik van highlighting. Wanneer hiervan een object geselecteerd wordt, kan het ID-property van één van de teruggegeven objecten worden gebruikt om meer informatie op te vragen d.m.v. de lookup-service. De vrije geocodeerservice (het "free" endpoint) is bedoeld voor het klassieke geocoderen, waarbij een string (een adres, e.d.) wordt meegegeven en een lijst met matches wordt teruggegeven. De vrije geocodeerservice komt het meest overeen met de functionaliteit van de oude PDOK geocoder. Voor meer informatie zie de inleidende teksten in de hoofdstukken voor de suggest-, lookup- en vrije geocoderservices.
+Wanneer een geo-referentieobject (bijv. een adres of woonplaats) d.m.v.
+intypen gezocht moet worden, dan moet de suggest-service gebruikt worden.
+Deze is geschikt voor toepassingen die gebruik maken van autocomplete,
+vanwege de (relatief) kleine antwoorden en het gebruik van highlighting.
+Wanneer hiervan een object geselecteerd wordt, kan het ID-property van één
+van de teruggegeven objecten worden gebruikt om meer informatie op te
+vragen d.m.v. de lookup-service. De vrije geocodeerservice (het "free"
+endpoint) is bedoeld voor het klassieke geocoderen, waarbij een string
+(een adres, e.d.) wordt meegegeven en een lijst met matches wordt
+teruggegeven. De vrije geocodeerservice komt het meest overeen met
+de functionaliteit van de oude PDOK geocoder. De reverse-service
+is bedoeld om op basis van een punt de dichtsbijzijnde objecten te
+vinden. Voor meer informatie zie de inleidende teksten in de
+hoofdstukken voor de suggest-, lookup-, reverse- en vrije
+geocoderservices.
 
 Leeswijzer:
 
@@ -18,70 +41,119 @@ Leeswijzer:
 2. Vervolgens wordt een beschrijving geven van de algemene zoektermen;
 3. Hierna wordt de suggest-service beschreven, ...
 4. ... gevolgd door de lookup-service ...
-5. ... en tenslotte door de vrije geocoder-service.
+5. ... dan de vrije geocoder-service ...
+6. ... en tenslotte door de reverse geocoder-service.
 
-# 1.	Generieke parameters Solr-services
+## 1. Generieke parameters Solr-services
+
 Een aantal parameters van de services die gebruik maken van Solr zijn generiek.
 
-## 1.1.	URL-parameters
+### 1.1. URL-parameters
+
 Optioneel: `rows=<aantal>`
 
-Hiermee wordt opgegeven wat het maximale aantal rijen (ofwel resultaten) is dat teruggegeven moet worden op deze bevraging. De default-waarde is "10".
+Hiermee wordt opgegeven wat het maximale aantal rijen (ofwel resultaten) is
+dat teruggegeven moet worden op deze bevraging. De default-waarde is "10"
+en het maximum is "50".
 
 Optioneel: `start=<index>`
 
-Hiermee wordt opgegeven wat de index is van het eerste resultaat dat teruggegeven wordt. Dit is zero-based. In combinatie met de rows-parameter kunnen deze services gepagineerd worden bevraagd. De default-waarde is "0".
-
-Optioneel: `wt=<formaat>`
-
-Hiermee wordt opgegeven wat het outputformaat is van de bevraging. Geldige waarden zijn "json" en "xml". De default-waarde is "json".
-
-Optioneel: `indent=<waarde>`
-
-Hiermee kan worden opgegeven of de teruggegeven JSON ingesprongen (geïndenteerd) moet worden. Geldige waarden zijn "true" en "false". De default-waarde is "true".
+Hiermee wordt opgegeven wat de index is van het eerste resultaat dat
+teruggegeven wordt. Dit is zero-based. In combinatie met de rows-parameter
+kunnen deze services gepagineerd worden bevraagd. De default-waarde is "0"
+en het maximum is "10.000".
 
 Optioneel: `lat=<latitude>&lon=<longitude>`
 
-Hiermee kan een coördinaat (in lat/lon, ofwel WGS84) worden opgegeven. Met behulp van deze parameters worden de gevonden zoekresultaten gesorteerd op afstand van het meegegeven punt. Wanneer de locatie van de gebruiker bekend is, kan op deze manier effectiever worden gezocht.
+Hiermee kan een coördinaat (in lat/lon, ofwel WGS84) worden opgegeven. Met
+behulp van deze parameters worden de gevonden zoekresultaten gesorteerd op
+afstand van het meegegeven punt. Wanneer de locatie van de gebruiker bekend
+is, kan op deze manier effectiever worden gezocht.
 
-Het meegeven van een coördinaat is met name nuttig voor de suggest- en vrije geocoder-services. Hier worden meestal meerdere resultaten teruggegeven. Als decimaal scheidingsteken moet een punt worden opgegeven i.p.v. een komma.
+Het meegeven van een coördinaat is met name nuttig voor de suggest- en vrije
+geocoder-services. Hier worden meestal meerdere resultaten teruggegeven.
+Als decimaal scheidingsteken moet een punt worden opgegeven i.p.v. een komma.
 
 Voorbeeld: `lat=52.09&lon=5.12`
 
-De resultaten worden gesorteerd op afstand van een bepaald punt in het centrum van Utrecht.
+De resultaten worden gesorteerd op afstand van een bepaald punt in het
+centrum van Utrecht.
 
 Optioneel: `fq=<filter query>`
 
-Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. Met `fq=*` kan de default filter query worden opgeheven. De default filter is type:(gemeente OR woonplaats OR weg OR postcode OR adres)
+Hiermee kan een filter query worden opgegeven, bijv. `fq=bron:BAG`. De default filter
+voor de suggest- en vrije geocoder-services
+is `type:(gemeente OR woonplaats OR weg OR postcode OR adres)`
 
-# 2.	Gebruik van zoektermen bij Solr-services
-Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk. Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen op te geven. Bij de lookup-service wordt de id-parameter gebruikt (alleen voor de unieke ID).
+## 2. Gebruik van zoektermen bij Solr-services
 
-## 2.1.	Matchen van straat- en plaatsnamen
-Om de kans op succesvolle matches bij met name adressen en straatnamen te verhogen, wordt toegestaan dat waarden niet exact overeen komen. De volgende regels worden losgelaten op velden waarin straatnamen en woonplaatsen zitten. Deze zijn ook van toepassing op het vrije-tekstveld (genaamd "tekst") bij de vrije geocoder-service.
-* De zoektermen zijn niet hoofdlettergevoelig. In de index en bij het bevragen worden alle zoektermen naar kleine letters omgezet, zodat de vergelijking niet hoofdlettergevoelig is.
-* Accenten zijn optioneel. Karakters met accenten worden zowel bij het indexeren als bij het bevragen omgezet naar hun equivalenten zonder accenten. Voorbeeld: de Rhônedreef in Utrecht kan worden gevonden wanneer er wordt gezocht op "rhonedreef".
-* Voor titels en een aantal andere afkortingen kunnen synoniemen worden opgegeven.  Dus de Burgemeester Fockema Andreaelaan kan worden gevonden worden wanneer er wordt gezocht op "burg fockema andreaelaan". Hetzelfde geldt voor "1e" versus "eerste", etc.
-* Ook kunnen straatnamen worden ingekort. Dit is met name handig om adressen te zoeken vanuit een ander systeem, waar afgekorte straatnamen zijn gebruikt (de zogeheten PTT-afkortingen). Bijv. "straat" kan worden ingekort tot "str", "weg" tot "wg", "singel" tot "sngl", etc.
-* Alle leestekens in straat- en plaatsnamen worden genegeerd. Zo is het bij titels of voorletters niet nodig om een punt op te geven. Dit geldt ook voor de apostrof en het koppelteken in "’s-Gravenhage". De officiële BAG-schrijfwijze is hier niet eenduidig in.
+Het gebruik van zoektermen bij de Solr-services verdient een eigen hoofdstuk.
+Dit is vanwege de complexiteit en de regels die hierop toegepast worden. Bij
+de suggest- en vrije geocoder-services wordt de q-parameter gebruikt om zoektermen
+op te geven. Bij de lookup-service wordt de id-parameter gebruikt
+(alleen voor de unieke ID). De reverse geocoder gebruikt de X/Y-parameter of de lat/lon-parameter
 
-Let op dat deze regels niet in het algemeen gelden. Het omzetten naar kleine letters wordt bij veel velden toegepast, maar niet overal.
+### 2.1. Matchen van straat- en plaatsnamen
 
-Bij het matchen zijn er enkele beperkingen. Bij gebruik van de q-parameter hoeven niet alle delen van een straat- of plaatsnaam te worden opgegeven. Dit is handig wanneer bijv. niet alle titels en voorletters bekend zijn (bijv. Plompstraat i.p.v. Wethouder D.M. Plompstraat), maar niet handig indien dit tot meerdere resultaten leidt. De zoekterm "Bolstraat" levert ook Ferdinand Bolstraat op, maar de Bolstraat heeft een hogere score.
+Om de kans op succesvolle matches bij met name adressen en straatnamen te verhogen,
+wordt toegestaan dat waarden niet exact overeen komen. De volgende regels worden
+losgelaten op velden waarin straatnamen en woonplaatsen zitten. Deze zijn ook van
+toepassing op het vrije-service.
 
-Een andere beperking is dat voorletters en -namen niet uitwisselbaar zijn, dus de "Maarten Trompstraat" kan niet worden gevonden wanneer er op de "M. Trompstraat" wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren. Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
+* De zoektermen zijn niet hoofdlettergevoelig. In de index en bij het bevragen worden
+alle zoektermen naar kleine letters omgezet, zodat de vergelijking niet
+hoofdlettergevoelig is.
+* Accenten zijn optioneel. Karakters met accenten worden zowel bij het indexeren
+als bij het bevragen omgezet naar hun equivalenten zonder accenten.
+Voorbeeld: de Rhônedreef in Utrecht kan worden gevonden wanneer er wordt gezocht
+op "rhonedreef".
+* Voor titels en een aantal andere afkortingen kunnen synoniemen worden opgegeven.
+Dus de Burgemeester Fockema Andreaelaan kan worden gevonden worden wanneer er
+wordt gezocht op "burg fockema andreaelaan". Hetzelfde geldt voor "1e"
+versus "eerste", etc.
+* Ook kunnen straatnamen worden ingekort. Dit is met name handig om adressen te
+zoeken vanuit een ander systeem, waar afgekorte straatnamen zijn gebruikt (de
+zogeheten PTT-afkortingen). Bijv. "straat" kan worden ingekort tot "str",
+"weg" tot "wg", "singel" tot "sngl", etc.
+* Alle leestekens in straat- en plaatsnamen worden genegeerd. Zo is het bij
+titels of voorletters niet nodig om een punt op te geven. Dit geldt ook voor de
+apostrof en het koppelteken in "’s-Gravenhage". De officiële BAG-schrijfwijze
+is hier niet eenduidig in.
 
-Bij de vrije geocoder mogen delen van straatnamen worden weggelaten. Als er wordt gezocht op "weth plompstraat", zal ook de Wethouder D.M. Plompstraat gevonden worden. Bij de unieke adressen-service is dit niet mogelijk, zoals hierboven vermeld is.
+Let op dat deze regels niet in het algemeen gelden. Het omzetten naar kleine
+letters wordt bij veel velden toegepast, maar niet overal.
 
-Postcodes kunnen zowel met als zonder spatie worden opgegeven tussen de cijfers en letters. Ook mogen de letters met kleine letters worden opgegeven.
+Bij het matchen zijn er enkele beperkingen. Bij gebruik van de q-parameter hoeven
+niet alle delen van een straat- of plaatsnaam te worden opgegeven. Dit is handig
+wanneer bijv. niet alle titels en voorletters bekend zijn (bijv. Plompstraat
+i.p.v. Wethouder D.M. Plompstraat), maar niet handig indien dit tot meerdere
+resultaten leidt. De zoekterm "Bolstraat" levert ook Ferdinand Bolstraat op,
+maar de Bolstraat heeft een hogere score.
 
-Enkele woonplaatsen zijn in de synoniemenlijst opgenomen. Dit zijn "Den Bosch" voor ’s-Hertogenbosch en "Den Haag" voor ’s-Gravenhage.
+Een andere beperking is dat voorletters en -namen niet uitwisselbaar zijn,
+dus de "Maarten Trompstraat" kan niet worden gevonden wanneer er op de "M.
+Trompstraat" wordt gezocht. Dit zou een heel lange synoniemenlijst opleveren.
+Het risico op valse matches zou daardoor heel groot worden, wat niet wenselijk is.
 
-Voor provincies geldt dat zowel de namen als de afkortingen (Gr, Fr, etc.) opgegeven kunnen worden.
+Bij de vrije geocoder mogen delen van straatnamen worden weggelaten. Als er wordt
+gezocht op "weth plompstraat", zal ook de Wethouder D.M. Plompstraat gevonden
+worden. Bij de unieke adressen-service is dit niet mogelijk, zoals hierboven
+vermeld is.
 
-Naast de inhoudelijke zoekvelden, zijn er ook zoekvelden die metadata bevatten. Dit betreft het objecttype / entiteit (veld: type) en de bron (veld: bron).
+Postcodes kunnen zowel met als zonder spatie worden opgegeven tussen de cijfers
+en letters. Ook mogen de letters met kleine letters worden opgegeven.
+
+Enkele woonplaatsen zijn in de synoniemenlijst opgenomen. Dit zijn "Den Bosch"
+voor ’s-Hertogenbosch en "Den Haag" voor ’s-Gravenhage.
+
+Voor provincies geldt dat zowel de namen als de afkortingen (Gr, Fr, etc.)
+opgegeven kunnen worden.
+
+Naast de inhoudelijke zoekvelden, zijn er ook zoekvelden die metadata bevatten.
+Dit betreft het objecttype / entiteit (veld: type) en de bron (veld: bron).
 
 Geldige waarden voor type zijn:
+
 * provincie;
 * gemeente;
 * woonplaats;
@@ -95,8 +167,8 @@ Geldige waarden voor type zijn:
 * waterschapsgrens;
 * appartementsrecht.
 
-
 Geldige waarden voor bron zijn:
+
 * BAG: Basisregistratie Adressen en Gebouwen;
 * NWB: Nationaal Wegen Bestand;
 * BAG/NWB: BAG openbareruimtes die gekoppeld zijn met NWB wegen;
@@ -105,93 +177,194 @@ Geldige waarden voor bron zijn:
 * CBS: Centraal Bureau voor de Statistiek;
 * HWH: Het Waterschapshuis.
 
-Als je bron:BAG of bron:NWB invult krijg je ook alle BAG danwel NWB resultaten.  
-Als je bron:BAG/NWB invult krijg je ook alle bron:BAG en bron:NWB resultaten. Dit wordt namelijk omgezet naar bron:BAG of bron:NWB.  
-Als je bron:"BAG/NWB" invult krijg je alleen de bron:BAG/NWB resultaten.  
+Als je `bron:BAG` of `bron:NWB` invult krijg je ook alle BAG danwel NWB
+resultaten. Als je `bron:BAG/NWB` invult krijg je ook alle `bron:BAG` en `bron:NWB`
+resultaten. Dit wordt namelijk omgezet naar `bron:BAG` of `bron:NWB`. Als je
+`bron:BAG/NWB` invult krijg je alleen de `bron:BAG/NWB` resultaten.  
 
-## 2.2.	Gebruik van de Solr q-parameter
-Met Solr wordt in principe de q-parameter gebruikt om de zoekvraag te stellen. Het is mogelijk om complexe queries samen te stellen. De meest relevante mogelijkheden zijn:
-* Gebruik logische operatoren. D.m.v. het toevoegen van "and" of "or" kunnen zoektermen worden gecombineerd. Met "and" moeten alle zoektermen worden gebruikt voor een match en met "or" is het voldoende dat één zoekterm een match oplevert. De default logische operator is "or". Het mixen van logische operatoren (bijv: (a and b) or c) wordt afgeraden. Dit lijkt niet helemaal lekker te werken in Solr.
-  * De "not"-operator kan worden toegepast door een minteken voor de zoekterm te zetten. Het is verstandig om dan de zoekterm binnen quotes te zetten, indien er geen veldnaam aan vooraf gaat, zodat de zoekterm als één term wordt beschouwd.
-* Gebruik dubbele quotes voor zoektermen die uit meerdere woorden bestaan. D.m.v. het toevoegen van dubbele quotes, bijv. `"De Bilt"` wordt afgedwongen dat er pas een match is als de woorden "de" en "bilt" achtereenvolgens voorkomen. Als de quotes worden weggelaten, wordt dit in principe door Solr geïnterpreteerd als `de or bilt`.
-* Gebruik veldnamen (contextgevoelig zoeken). D.m.v. het toevoegen van veldnamen voor de daadwerkelijke zoektermen kan het default zoekveld worden aangepast. Bijv. bij `q=Utrecht` wordt gezocht in het default zoekveld (tekst bij de vrije geocoder), maar bij `q=woonplaatsnaam:Utrecht` wordt gezocht in het veld woonplaatsnaam.
-  * Als bij een veldnaam een asterisk wordt opgegeven, bijv. `huisletter:*`, dan worden alle waarden geaccepteerd, mits de waarde niet null is (dus gevuld).
-  * In combinatie met het minteken (not-operator) kan worden afgedwongen dat een veld een null-waarde bevat (dus leeg is), bijv. `-huisletter:*`.
-* In plaats van de q-parameter, kan ook de fq-parameter (filter query) worden gebruikt om een filtering toe te passen. De voordelen hiervan zijn dat deze filtering door Solr gecached kan worden en deze geen invloed heeft op de berekening van de score.
+### 2.2. Gebruik van de Solr q-parameter
 
-# 3.	Suggest-service
-Deze service is bedoeld voor het vinden van suggesties voor verschillende geo-referentieobjecten o.b.v. een opgegeven zoekterm. Deze service is specifiek bedoeld om te implementeren in combinatie met de lookup service in een zoekveld voor geo-referentieobjecten in een applicatie. In het zoekveld zullen dan steeds op basis van het al ingetypte deel van de zoekterm enkele suggesties worden gegeven voor mogelijk gezochte objecten (wegen, adressen, plaatsen, gebieden e.d.). De lijst wordt verkort of meer exact naarmate een groter deel van het gezochte object wordt ingetypt. Vervolgens kan het gezochte object worden gekozen, waarna met behulp van de lookup service de details van het object worden opgehaald.
+Met Solr wordt in principe de q-parameter gebruikt om de zoekvraag te stellen. Het
+is mogelijk om complexe queries samen te stellen. De meest relevante mogelijkheden
+zijn:
 
-## 3.1.	Request URL
+* Gebruik logische operatoren. D.m.v. het toevoegen van "and" of "or" kunnen
+zoektermen worden gecombineerd. Met "and" moeten alle zoektermen worden
+gebruikt voor een match en met "or" is het voldoende dat één zoekterm een match
+oplevert. De default logische operator is "or". Het mixen van logische
+operatoren (bijv: (a and b) or c) wordt afgeraden. Dit lijkt niet helemaal
+lekker te werken in Solr.
+  * De "not"-operator kan worden toegepast door een minteken voor de zoekterm te
+  zetten. Het is verstandig om dan de zoekterm binnen quotes te zetten, indien er
+  geen veldnaam aan vooraf gaat, zodat de zoekterm als één term wordt beschouwd.
+* Gebruik dubbele quotes voor zoektermen die uit meerdere woorden bestaan.
+D.m.v. het toevoegen van dubbele quotes, bijv. `"De Bilt"` wordt afgedwongen
+dat er pas een match is als de woorden "de" en "bilt" achtereenvolgens
+voorkomen. Als de quotes worden weggelaten, wordt dit in principe door
+Solr geïnterpreteerd als `de or bilt`.
+* Gebruik veldnamen (contextgevoelig zoeken). D.m.v. het toevoegen van
+veldnamen voor de daadwerkelijke zoektermen kan het default zoekveld worden
+aangepast. Bijv. bij `q=Utrecht` wordt gezocht in het default zoekveld
+(tekst bij de vrije geocoder), maar bij `q=woonplaatsnaam:Utrecht` wordt
+gezocht in het veld woonplaatsnaam.
+  * Als bij een veldnaam een asterisk wordt opgegeven, bijv. `huisletter:*`, dan
+  worden alle waarden geaccepteerd, mits de waarde niet null is (dus gevuld).
+  * In combinatie met het minteken (not-operator) kan worden afgedwongen dat een
+  veld een null-waarde bevat (dus leeg is), bijv. `-huisletter:*`.
+* In plaats van de q-parameter, kan ook de fq-parameter (filter query) worden
+gebruikt om een filtering toe te passen. De voordelen hiervan zijn dat deze
+filtering door Solr gecached kan worden en deze geen invloed heeft op de
+berekening van de score.
+
+## 3. Suggest-service
+
+Deze service is bedoeld voor het vinden van suggesties voor verschillende
+geo-referentieobjecten o.b.v. een opgegeven zoekterm. Deze service is specifiek
+bedoeld om te implementeren in combinatie met de lookup service in een zoekveld
+voor geo-referentieobjecten in een applicatie. In het zoekveld zullen dan steeds
+op basis van het al ingetypte deel van de zoekterm enkele suggesties worden
+gegeven voor mogelijk gezochte objecten (wegen, adressen, plaatsen,
+gebieden e.d.). De lijst wordt verkort of meer exact naarmate een groter deel
+van het gezochte object wordt ingetypt. Vervolgens kan het gezochte object worden
+gekozen, waarna met behulp van de lookup service de details van het object
+worden opgehaald.
+
+### 3.1. Request URL
+
 De URL van het request voor de suggest-service wordt als volgt opgebouwd:
-`https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=<zoektermen>`
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/suggest`
 
-Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
+Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen
+moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken.
 
-De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen niet worden gewijzigd.
-* df (default field): waarde = "suggest". Er wordt alleen in het suggest-veld in de index gezocht.
+De volgende parameters zijn in de suggest-service gefixeerd. Deze kunnen
+niet worden gewijzigd.
 
-De sortering is niet gefixeerd. De teruggegeven objecten worden nu allereerst op de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers + huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee te geven, zie onder.
+* df (default field): waarde = "suggest". Er wordt alleen in het suggest-veld
+in de index gezocht.
 
-In de suggest-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen. Om ook de andere types op te vragen, zoals percelen of hectometerpalen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de free-service.
+De sortering is niet gefixeerd. De teruggegeven objecten worden nu allereerst op
+de match-score, vervolgens op een eventueel sorteerveld (bijv. huisnummers +
+huisletters, zodat de nummers 1 t/m 9 voor 10 en verder komen) en tenslotte op
+de weergavenaam. De sortering kan worden aangepast door de sort-parameter mee
+te geven, zie onder.
 
-## 3.2.	URL-parameters
+In de suggest-service kunnen standaard alleen de objecten worden bevraagd waarover
+in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft
+momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen.
+Om ook de andere types op te vragen, zoals percelen of hectometerpalen,
+dient de parameter `fq=*:*` te worden toegevoegd aan de query string.
+Hetzelfde geldt voor de free-service.
+
+### 3.2. URL-parameters
+
 Verplicht:
 `q=<zoektermen>`
-Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht, maar dan worden alle records in de achterliggende index teruggegeven (default-waarde is "\*:\*").
+Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier
+worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes
+voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er
+gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht,
+maar dan worden alle records in de achterliggende index teruggegeven
+(default-waarde is "\*:\*").
 
 Voorbeelden:
-`q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
+`q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in
+de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
 
-`q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de woonplaats en gemeente De Bilt, of adressen in deze woonplaats. Let op dat bij het daadwerkelijk verzenden van het request onder water de URL-encodingregels toegepast worden, dus een spatie wordt verzonden als een plusteken.
+`q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de
+woonplaats en gemeente De Bilt, of adressen in deze woonplaats. Let op
+dat bij het daadwerkelijk verzenden van het request onder water de
+URL-encodingregels toegepast worden, dus een spatie wordt verzonden als
+een plusteken.
 
-`q="Sint Jacob" Utre`: geeft o.a. adressen terug waarvan er delen achtereenvolgens beginnen met "Sint" en "Jacob", of met "St" (synoniem) en "Jacob", en waar ook een deel met "Utre" begint. Een voorbeeld is het adres St.-Jacobsstraat 200 (officiële schrijfwijze) in Utrecht.
+`q="Sint Jacob" Utre`: geeft o.a. adressen terug waarvan er delen
+achtereenvolgens beginnen met "Sint" en "Jacob", of met "St"
+(synoniem) en "Jacob", en waar ook een deel met "Utre" begint. Een
+voorbeeld is het adres St.-Jacobsstraat 200 (officiële schrijfwijze)
+in Utrecht.
 
 Optioneel:
 `fl=<velden>`
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,weergavenaam,type,score".
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden.
+De default-waarde is "id,weergavenaam,type,score".
 
 Optioneel:
 `sort=<sortering>`
-Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde is `score desc, sortering asc, weergavenaam asc`. Door voor deze string `typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
+Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde
+is `score desc, sortering asc, weergavenaam asc`. Door voor deze string
+`typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
 
 De betekenis van de velden is als volgt:
+
 * score: de door Solr berekende score. Zie paragraaf 6.1 voor meer informatie.
-* sortering: aanvullende sortering voor adressen o.b.v. huisnummers + huisletters, alsmede voor percelen o.b.v. secties en perceelnummers.
-* weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject op een eenduidige manier mee te beschrijven.
-* typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen. Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente, woonplaats, weg, postcode, adres).
+* sortering: aanvullende sortering voor adressen o.b.v. huisnummers +
+huisletters, alsmede voor percelen o.b.v. secties en perceelnummers.
+* weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject
+ op een eenduidige manier mee te beschrijven.
+* typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen.
+Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente,
+woonplaats, weg, postcode, adres).
 
 Optioneel:
 `qf=<query fields>`
-Met behulp van deze parameter kan aan bepaalde _velden_ een extra boost worden meegegeven. Hiermee kan de scoreberekening worden aangepast. De defaultwaarde is `exacte_match^1 suggest^0.5 huisnummer^0.5 huisletter^0.5 huisnummertoevoeging^0.5`. Om alleen van het suggest-veld gebruik te maken, kan `qf=suggest` worden meegegeven.
+Met behulp van deze parameter kan aan bepaalde _velden_ een extra boost worden
+meegegeven. Hiermee kan de scoreberekening worden aangepast. De defaultwaarde
+is `exacte_match^1 suggest^0.5 huisnummer^0.5 huisletter^0.5 huisnummertoevoeging^0.5`.
+Om alleen van het suggest-veld gebruik te maken, kan `qf=suggest`
+worden meegegeven.
 
 Optioneel:
 `bq=<boost query>`
-Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `'type:provincie^1.5 type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
-Voor elke boost query moet een aparte `bq=<boost>` worden gebruikt. Bijvoorbeeld: `bq=type:gemeente^1.5&bq=type:woonplaats^1.5`.
+Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra
+boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast.
+Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is
+`'type:provincie^1.5 type:gemeente^1.5 type:woonplaats^1.5
+type:weg^1.5 type:postcode^0.6 type:adres^1`. De overige typen (nog niet
+aanwezig) hebben geen boost.
+Voor elke boost query moet een aparte `bq=<boost>` worden gebruikt.
+Bijvoorbeeld: `bq=type:gemeente^1.5&bq=type:woonplaats^1.5`.
 
-## 3.3.	Success response
-Wanneer er één of meerdere hits gevonden worden, wordt het volgende bericht teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
-```javascript
+### 3.3. Success response
+
+Wanneer er één of meerdere hits gevonden worden, wordt het volgende bericht
+teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
+
+```json
 {
-  "response":{"numFound":<aantal>,"start":0,"docs":[
-  {
+  "response": {
+    "numFound": <aantal>,
+    "start": 0,
+    "maxScore": <maxScore>,
+    "numFoundExact": true,
+    "docs": [
+      {
         "id":"<id>",
         "weergavenaam":"<weergavenaam>",
-        "type":"<objecttype>"},
-      ...]
+        "type":"<objecttype>"
+      },
+      ...
+    ]
   },
-  "highlighting":{
-    "<id>":{
-      "suggest":["<spellingssuggestie>"]},
-    ...},
-  "spellcheck":{
-"suggestions":[]}}
+  "highlighting": {
+    "<id>": {
+      "suggest": ["<spellingssuggestie>"]
+    },
+    ...
+  },
+  "spellcheck": {
+    "suggestions": []
+  }
+}
 ```
 
-Het docs-attribuut bevat de zoekresultaten. Per zoekresultaat worden de attributen id, weergavenaam en type weergegeven. Het highlighting-attribuut bevat een lijst met de volledige zoektermen, waarbij de matches aangegeven zijn d.m.v. HTML b-tags (bold). Het spellcheck-attribuut is leeg wanneer er resultaten gevonden zijn.
+Het docs-attribuut bevat de zoekresultaten. Per zoekresultaat worden de
+attributen id, weergavenaam en type weergegeven. Het highlighting-attribuut
+bevat een lijst met de volledige zoektermen, waarbij de matches aangegeven
+zijn d.m.v. HTML b-tags (bold). Het spellcheck-attribuut is leeg wanneer
+er resultaten gevonden zijn.
 
-## 3.4.	Error response
+### 3.4. Error response
+
 Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200. Hierbij zijn suggesties opgegeven in het spellcheck attribuut.
 ```javascript
 {
