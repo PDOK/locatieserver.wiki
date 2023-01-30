@@ -2,8 +2,8 @@
 
 ## Inleiding
 
-Dit document beschrijft de API van Locatieserver, de geocodeerservice van [PDOK]
-(https://www.pdok.nl). Alle ondersteunde endpoints die via deze
+Dit document beschrijft de API van Locatieserver, de geocodeerservice
+van [PDOK](https://www.pdok.nl). Alle ondersteunde endpoints die via deze
 service beschikbaar komen, worden hier beschreven. Het doel van dit document is
 om afnemers inzicht te verschaffen hoe ze de services van Locatieserver kunnen
 aanspreken. Als search engine wordt
@@ -365,158 +365,303 @@ er resultaten gevonden zijn.
 
 ### 3.4. Error response
 
-Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200. Hierbij zijn suggesties opgegeven in het spellcheck attribuut.
-```javascript
-{
-  "response":{"numFound":0,"start":0,"docs":[]
-},
-  "highlighting":{},
-  "spellcheck":{
-    "suggestions":[
-      "<zoekterm>",{
-        "numFound":<aantal>,
-        "startOffset":0,
-        "endOffset":<aantal>,
-        "suggestion":["<suggestie 1>",
-          "<suggestie 2>",
-      ...]},
-      "collation",[
-        "collationQuery","<suggestie 1>",
-        "hits",<aantal>,
-        "misspellingsAndCorrections",[
-          "<zoekterm>","<suggestie>"]],
-      ...]}}
-```
+Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende
+JSON-bericht teruggestuurd met HTTP statuscode 200. Hierbij zijn suggesties
+opgegeven in het spellcheck attribuut.
 
-## 3.5.	Voorbeelden
-<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=%22Sint Jac%22 Utre and type:adres&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q="Sint Jac" Utre and type:adres`
-
-Resultaat:
-```javascript
+```json
 {
-  "response":{"numFound":107,"start":0,"maxScore":37.265366,"docs":[
+  "response":{
+    "numFound": 0,
+    "start": 0,
+    "maxScore": <maxScore>,
+    "numFoundExact": true,
+    "docs": [],
+  },
+  "highlighting": {},
+  "spellcheck": {
+    "suggestions": [
+      "<zoekterm>", 
       {
-        "type":"adres",
-        "weergavenaam":"St.-Jacobsstraat 300, Utrecht",
-        "id":"adr-ac891437655bcf6c911b5d4961fcc55c",
-        "score":21.041298},
-      ...]
-  },
-  "highlighting":{
-    "adr-ac891437655bcf6c911b5d4961fcc55c":{
-      "suggest":["<b>St</b>.-<b>Jacobsstraat</b> 300, <b>Utrecht</b>"]},
-...},
-"spellcheck":{
-    "suggestions":[],
-    "collations":[]}}
+        "numFound": <aantal>,
+        "startOffset":0,
+        "endOffset": <aantal>,
+        "suggestion":
+          [
+            "<suggestie 1>",
+            "<suggestie 2>",
+            ...
+          ]
+      },
+    ],
+    "collations": [
+      "collation",
+      {
+        "collationQuery": "<zoekterm>",
+        "hits": <aantal>,
+        "misspellingsAndCorrections": [
+            "<suggestie 1>",
+            "<suggestie 2>",
+            ...
+        ]
+      }
+      ...
+    ]
+  }
+}
 ```
 
-Er zijn 107 zoekresultaten gevonden. Dit zijn allemaal adressen in de Sint Jacobsstraat in Utrecht. Bij de highlighting is te zien voor welke zoektermen er een match is. In de browser wordt dit als volgt weergegeven: **St**.-**Jacobsstraat** 300, **Utrecht** (zonder extra formattering).
+### 3.5. Voorbeelden
 
-<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=Utreg&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/suggest?q=Utreg`
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/suggest?q="Sint Jac" Utre`
 
 Resultaat:
-```javascript
+
+```json
 {
-  "response":{"numFound":0,"start":0,"maxScore":0.0,"docs":[]
+  "response": {
+    "numFound": 112,
+    "start": 0,
+    "maxScore": 8.606185,
+    "numFoundExact": true,
+    "docs": [
+      {
+        "type": "weg",
+        "weergavenaam": "St.-Jacobsstraat, Utrecht",
+        "id": "weg-77747d78cd19a6105be25b3e96443feb",
+        "score": 8.606185
+      },
+      ...
+    ]
   },
-  "highlighting":{},
-  "spellcheck":{
-    "suggestions":[
-      "utreg",{
-        "numFound":5,
-        "startOffset":0,
-        "endOffset":5,
-        "suggestion":["utrec",
-          "uterg",
-          "utre",
-          "utrech",
-          "uitweg"]}],
-    "collations":[
-      "collation",{
-        "collationQuery":"utrec",
-        "hits":172980,
-        "misspellingsAndCorrections":[
-          "utreg","utrec"]},
-      "collation",{
-        "collationQuery":"uterg",
-        "hits":28,
-        "misspellingsAndCorrections":[
-          "utreg","uterg"]},
-      "collation",{
-        "collationQuery":"utre",
-        "hits":172980,
-        "misspellingsAndCorrections":[
-          "utreg","utre"]}]}}
+  "highlighting": {
+    "weg-77747d78cd19a6105be25b3e96443feb": {
+      "suggest": ["<b>St.-Jacobsstraat</b>, <b>Utrecht</b>"]
+    },
+    ...
+  },
+  "spellcheck": {
+    "suggestions": [],
+    "collations": []
+  }
+}
 ```
 
-Er zijn nu geen zoekresultaten gevonden. Wanneer de zoekterm "Utreg" wordt gebruikt, is te zien dat de zoekterm "utrec" veruit de meeste resultaten op zal leveren. Een applicatie zou deze suggesties kunnen gebruiken om verbeteringen voor te stellen.
+Er zijn 112 zoekresultaten gevonden. Bij de highlighting is te zien voor welke
+zoektermen er een match is. In de browser wordt dit als volgt weergegeven:
+**St.-Jacobsstraat**, **Utrecht** (zonder extra formattering).
 
-# 4.	Lookup-service
-Deze service is bedoeld voor het opvragen van informatie over één geo-referentieobject dat eerder was gevonden met behulp van de suggest-service. Deze service is specifiek bedoeld om te implementeren in combinatie met de suggest-service in een zoekveld voor geo-referentieobjecten in een applicatie. In het zoekveld zullen dan steeds op basis van het al ingetypte deel van de zoekterm enkele suggesties worden gegeven voor mogelijk gezochte objecten (wegen, adressen, plaatsen, gebieden e.d.). De lijst wordt verkort of meer exact naarmate een groter deel van het gezochte object wordt ingetypt. Vervolgens kan het gezochte object worden gekozen, waarna met behulp van de lookup-service de details van het object worden opgehaald.
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/suggest?q=Utreg`
 
-## 4.1.	Request URL
+Resultaat:
+
+```json
+{
+   "response":{
+      "numFound":0,
+      "start":0,
+      "maxScore":0,
+      "numFoundExact":true,
+      "docs":[
+         
+      ]
+   },
+   "highlighting":{
+      
+   },
+   "spellcheck":{
+      "suggestions":[
+         "utreg",
+         {
+            "numFound":5,
+            "startOffset":0,
+            "endOffset":5,
+            "suggestion":[
+               "utrec",
+               "uterg",
+               "utre",
+               "utrech",
+               "uitweg"
+            ]
+         }
+      ],
+      "collations":[
+         "collation",
+         {
+            "collationQuery":"utrec",
+            "hits":188634,
+            "misspellingsAndCorrections":[
+               "utreg",
+               "utrec"
+            ]
+         },
+         "collation",
+         {
+            "collationQuery":"uterg",
+            "hits":28,
+            "misspellingsAndCorrections":[
+               "utreg",
+               "uterg"
+            ]
+         },
+         "collation",
+         {
+            "collationQuery":"utre",
+            "hits":188634,
+            "misspellingsAndCorrections":[
+               "utreg",
+               "utre"
+            ]
+         }
+      ]
+   }
+}
+```
+
+Er zijn nu geen zoekresultaten gevonden. Wanneer de zoekterm "Utreg" wordt
+gebruikt, is te zien dat de zoekterm "utrec" veruit de meeste resultaten
+op zal leveren. Een applicatie zou deze suggesties kunnen gebruiken om
+verbeteringen voor te stellen.
+
+## 4. Lookup-service
+
+Deze service is bedoeld voor het opvragen van informatie over één
+geo-referentieobject dat eerder was gevonden met behulp van de
+suggest-service. Deze service is specifiek bedoeld om te implementeren in
+combinatie met de suggest-service in een zoekveld voor geo-referentieobjecten in
+een applicatie. In het zoekveld zullen dan steeds op basis van het al ingetypte
+deel van de zoekterm enkele suggesties worden gegeven voor mogelijk gezochte
+objecten (wegen, adressen, plaatsen, gebieden e.d.). De lijst wordt verkort of
+meer exact naarmate een groter deel van het gezochte object wordt ingetypt.
+Vervolgens kan het gezochte object worden gekozen, waarna met behulp van de
+lookup-service de details van het object worden opgehaald.
+
+### 4.1. Request URL
+
 De URL van het request voor de lookup-service wordt als volgt opgebouwd:
-`https://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=<object-id>`
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/lookup?id=<object-id>`
 
-Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te geven van het object waar naar gezocht dient te worden. De waarde van het ID kan worden bepaald door gebruik te maken van de suggest-service, of deze kan uit een extern systeem komen waar dit ID eerder in is opgeslagen.
+Bij de lookup-service moet de id-parameter worden gebruikt om het ID op te
+geven van het object waar naar gezocht dient te worden. De waarde van het ID
+kan worden bepaald door gebruik te maken van de suggest-service, of deze kan
+uit een extern systeem komen waar dit ID eerder in is opgeslagen.
 
-Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Het is altijd een 128-bit hexadecimale waarde, ofwel een string met 32 karakters. Deze wordt voorafgegaan door een prefix, zodat het objecttype gemakkelijk hieraan te herkennen is. BAG-ID's worden sinds versie 3 hier niet meer rechtstreeks voor gebruikt. Je kunt nog wel blijven zoeken op BAG ID's. Om dit te doen, dien je gebruik maken van het betreffende ID veld bij de vrije geocodeerservice (bijv. `.../locatieserver/v3/free?q=nummeraanduiding_id:xxx`, zie ook paragraaf 2.2).
+Let op: het ID dat gebruikt wordt, is het ID dat in Solr opgeslagen is. Het
+is altijd een 128-bit hexadecimale waarde, ofwel een string met 32 karakters.
+Deze wordt voorafgegaan door een prefix, zodat het objecttype gemakkelijk hieraan
+te herkennen is. BAG-ID's worden sinds versie 3 hier niet meer rechtstreeks
+voor gebruikt. Je kunt nog wel blijven zoeken op BAG ID's. Om dit te doen,
+dien je gebruik maken van het betreffende ID veld bij de vrije geocodeerservice
+(bijv.
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=nummeraanduiding_id:x`
+, zie ook paragraaf 2.2).
 
-## 4.2.	URL-parameters
+### 4.2. URL-parameters
+
 Verplicht:
 `id=<object-id>`
 Hiermee wordt het object-ID opgegeven.
 
 Voorbeelden:
-`id=adr-bf54db721969487ed33ba84d9973c702`: geeft het bijbehorende object terug. Dit is een adres-object (type = adres) uit de BAG van het adres Europalaan 93 te Utrecht.
+`id=adr-bf54db721969487ed33ba84d9973c702`: geeft het bijbehorende object terug.
+Dit is een adres-object (type = adres) uit de BAG van het adres Europalaan 93
+te Utrecht.
 
-`id= weg-fd3b1f1837e947429bd051ff16b1aa73`: geeft het bijbehorende object terug. Dit is een openbare ruimte-object (type = weg) uit de BAG die gekoppeld is aan een weg uit het NWB van de Europalaan te Utrecht.
+`id=weg-fd3b1f1837e947429bd051ff16b1aa73`: geeft het bijbehorende object terug.
+Dit is een openbare ruimte-object (type = weg) uit de BAG die gekoppeld is aan
+een weg uit het NWB van de Europalaan te Utrecht.
 
 Optioneel:
 `fl=<velden>`
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,volgnummer,gekoppeld_appartement,kadastrale_aanduiding,wegnummer,hectometernummer,zijde,hectometerletter,waterschapsnaam,waterschapscode,centroide_ll,centroide_rd,hectometernummer,zijde,hectometerletter". In versie 2 van het lookup-endpoint worden de attributen die met de kadastrale kaart, wijken en buurten, of waterschappen te maken hebben niet teruggegeven.
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De
+default-waarde is "id identificatie weergavenaam bron type subtype openbareruimte
+id nwb_id openbareruimtetype straatnaam straatnaam_verkort
+adresseerbaarobject_id nummeraanduiding_id huisnummer huisletter
+huisnummertoevoeging huis_nlt postcode buurtnaam buurtcode wijknaam wijkcode
+woonplaatscode woonplaatsnaam gemeentecode gemeentenaam provinciecode
+provincienaam provincieafkorting kadastraal_object_id kadastrale_gemeentecode
+kadastrale_gemeentenaam kadastrale_sectie perceelnummer kadastrale_grootte
+gekoppeld_perceel volgnummer gekoppeld_appartement kadastrale_aanduiding
+wegnummer hectometernummer zijde hectometerletter waterschapsnaam
+waterschapscode rdf_seealso centroide_ll centroide_rd boundingbox_ll
+boundingbox_rd". In versie 2 van het lookup-endpoint worden de attributen
+die met de kadastrale kaart, wijken en buurten, of waterschappen te maken
+hebben niet teruggegeven.
 
-Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel lat/lon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
+**Let op** dat alleen de velden worden teruggegeven die ook daadwerkelijk
+een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de
+velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven.
+Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan
+dat deze in zowel lat/lon als RD nodig is. De geometrieën van gemeenten en
+woonplaatsen worden door zeer lange strings weergegeven, wat de response body
+veel groter maakt. De geometrievelden kunnen worden opgevraagd door de
+parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
-## 4.3.	Success response
-Wanneer er een document met het opgegeven ID gevonden wordt, wordt het volgende bericht teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
-```javascript
+## 4.3. Success response
+
+Wanneer er een document met het opgegeven ID gevonden wordt, wordt het volgende
+bericht teruggestuurd met HTTP statuscode 200. Standaard is de output in
+JSON-formaat.
+
+```json
 {
-  "response":{"numFound":1,"start":0,"docs":[
-      {
-        "bron":"BAG",
-        "woonplaatscode":"3295",
-        "type":"adres",
-        "woonplaatsnaam":"Utrecht",
-        "huis_nlt":"93",
-        "openbareruimtetype":"Weg",
-        "gemeentecode":"0344",
-        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
-        "straatnaam_verkort":"Europaln",
-        "id":"adr-bf54db721969487ed33ba84d9973c702",
-        "gemeentenaam":"Utrecht",
-        "identificatie":"0344010000006589-0344200000128086",
-        "openbareruimte_id":"0344300000000177",
-        "provinciecode":"PV26",
-        "postcode":"3526KP",
-        "provincienaam":"Utrecht",
-        "centroide_ll":"POINT(5.10696041 52.06415055)",
-        "nummeraanduiding_id":"0344200000128086",
-        "adresseerbaarobject_id":"0344010000006589",
-        "huisnummer":93,
-        "provincieafkorting":"UT",
-        "centroide_rd":"POINT(135782.745 452910.011)",
-        "straatnaam":"Europalaan",
-        "gekoppeld_perceel":["UTT00-R-364"]}]
-  }}
+   "response":{
+      "numFound":1,
+      "start":0,
+      "maxScore":7.2028637,
+      "numFoundExact":true,
+      "docs":[
+         {
+            "bron":"BAG",
+            "woonplaatscode":"3295",
+            "type":"adres",
+            "woonplaatsnaam":"Utrecht",
+            "wijkcode":"WK034408",
+            "huis_nlt":"93",
+            "openbareruimtetype":"Weg",
+            "buurtnaam":"Bedrijvengebied Kanaleneiland",
+            "gemeentecode":"0344",
+            "rdf_seealso":"http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0344200000128086",
+            "weergavenaam":"Europalaan 93, 3526KP Utrecht",
+            "straatnaam_verkort":"Europaln",
+            "id":"adr-bf54db721969487ed33ba84d9973c702",
+            "gekoppeld_perceel":[
+               "UTT00-R-364",
+               "UTT00-R-365"
+            ],
+            "gemeentenaam":"Utrecht",
+            "buurtcode":"BU03440821",
+            "wijknaam":"Wijk 08 Zuidwest",
+            "identificatie":"0344010000006589-0344200000128086",
+            "openbareruimte_id":"0344300000000177",
+            "waterschapsnaam":"Hoogheemraadschap De Stichtse Rijnlanden",
+            "provinciecode":"PV26",
+            "postcode":"3526KP",
+            "provincienaam":"Utrecht",
+            "centroide_ll":"POINT(5.10696041 52.06415055)",
+            "nummeraanduiding_id":"0344200000128086",
+            "waterschapscode":"14",
+            "adresseerbaarobject_id":"0344010000006589",
+            "huisnummer":93,
+            "provincieafkorting":"UT",
+            "centroide_rd":"POINT(135782.745 452910.011)",
+            "straatnaam":"Europalaan"
+         }
+      ]
+   }
+}
 ```
 
-Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten door Solr.
+Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard
+velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten
+door Solr.
 
-Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data of wanneer het request door een andere server wordt beantwoord, kan de volgorde wijzigen.
+Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de
+data of wanneer het request door een andere server wordt beantwoord, kan de
+volgorde wijzigen.
 
-## 4.4.	Error response
+### 4.4. Error response
+
 Wanneer het opgegeven ID geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200.
 ```javascript
 {
