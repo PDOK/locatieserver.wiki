@@ -662,117 +662,205 @@ volgorde wijzigen.
 
 ### 4.4. Error response
 
-Wanneer het opgegeven ID geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200.
-```javascript
+Wanneer het opgegeven ID geen resultaten oplevert, wordt het volgende
+JSON-bericht teruggestuurd met HTTP statuscode 200.
+
+```json
 {
-  "response":{"numFound":0,"start":0,"maxScore":0.0,"docs":[]
-  }}
+   "response":{
+      "numFound":0,
+      "start":0,
+      "maxScore":0.0,
+      "numFoundExact":true,
+      "docs":[
+         
+      ]
+   }
+}
 ```
 
-Wanneer het ID wordt weggelaten, wordt het volgende JSON-bericht teruggestuurd met HTTP status code 400.
-```javascript
-{
-  "error":{
-    "metadata":[
-      "error-class","org.apache.solr.common.SolrException",
-      "root-error-class","org.apache.solr.search.SyntaxError"],
-    "msg":"org.apache.solr.search.SyntaxError: Verplichte parameter 'id' ontbreekt",
-    "code":400}}
-```
+Wanneer het ID wordt weggelaten, wordt het volgende bericht teruggestuurd
+met HTTP status code 400.
 
-## 4.5.	Voorbeelden
-<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=adr-bf54db721969487ed33ba84d9973c702&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/lookup?id=adr-bf54db721969487ed33ba84d9973c702`
+`parameter "id" in query has an error: value is required but missing`
+
+### 4.5. Voorbeelden
+
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/lookup?id=adr-bf54db721969487ed33ba84d9973c702`
 
 Resultaat:
-```javascript
+
+```json
 {
-  "response":{"numFound":1,"start":0,"docs":[
-      {
-        "bron":"BAG",
-        "woonplaatscode":"3295",
-        "type":"adres",
-        "woonplaatsnaam":"Utrecht",
-        "huis_nlt":"93",
-        "openbareruimtetype":"Weg",
-        "gemeentecode":"0344",
-        "weergavenaam":"Europalaan 93, 3526KP Utrecht",
-        "straatnaam_verkort":"Europaln",
-        "id":"adr-bf54db721969487ed33ba84d9973c702",
-        "gemeentenaam":"Utrecht",
-        "identificatie":"0344010000006589-0344200000128086",
-        "openbareruimte_id":"0344300000000177",
-        "provinciecode":"PV26",
-        "postcode":"3526KP",
-        "provincienaam":"Utrecht",
-        "centroide_ll":"POINT(5.10696041 52.06415055)",
-        "nummeraanduiding_id":"0344200000128086",
-        "adresseerbaarobject_id":"0344010000006589",
-        "huisnummer":93,
-        "provincieafkorting":"UT",
-        "centroide_rd":"POINT(135782.745 452910.011)",
-        "straatnaam":"Europalaan",
-        "gekoppeld_perceel":["UTT00-R-364"]}]
-  }}
+   "response":{
+      "numFound":1,
+      "start":0,
+      "maxScore":7.2028704,
+      "numFoundExact":true,
+      "docs":[
+         {
+            "bron":"BAG",
+            "woonplaatscode":"3295",
+            "type":"adres",
+            "woonplaatsnaam":"Utrecht",
+            "wijkcode":"WK034408",
+            "huis_nlt":"93",
+            "openbareruimtetype":"Weg",
+            "buurtnaam":"Bedrijvengebied Kanaleneiland",
+            "gemeentecode":"0344",
+            "rdf_seealso":"http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0344200000128086",
+            "weergavenaam":"Europalaan 93, 3526KP Utrecht",
+            "straatnaam_verkort":"Europaln",
+            "id":"adr-bf54db721969487ed33ba84d9973c702",
+            "gekoppeld_perceel":[
+               "UTT00-R-364",
+               "UTT00-R-365"
+            ],
+            "gemeentenaam":"Utrecht",
+            "buurtcode":"BU03440821",
+            "wijknaam":"Wijk 08 Zuidwest",
+            "identificatie":"0344010000006589-0344200000128086",
+            "openbareruimte_id":"0344300000000177",
+            "waterschapsnaam":"Hoogheemraadschap De Stichtse Rijnlanden",
+            "provinciecode":"PV26",
+            "postcode":"3526KP",
+            "provincienaam":"Utrecht",
+            "centroide_ll":"POINT(5.10696041 52.06415055)",
+            "nummeraanduiding_id":"0344200000128086",
+            "waterschapscode":"14",
+            "adresseerbaarobject_id":"0344010000006589",
+            "huisnummer":93,
+            "provincieafkorting":"UT",
+            "centroide_rd":"POINT(135782.745 452910.011)",
+            "straatnaam":"Europalaan"
+         }
+      ]
+   }
+}
 ```
 
 Dit is hetzelfde voorbeeld dat bij de success response getoond wordt.
 
-# 5.	Vrije geocoder-service
-Deze service is bedoeld voor het vinden van zo goed mogelijke matches voor alle typen geo-referentieobjecten die in de voorziening beschikbaar zijn op basis van een opgegeven zoekterm, eventueel in combinatie met een XY-coördinaat van een locatie.
+## 5. Vrije geocoder-service
 
-## 5.1.	Request URL
+Deze service is bedoeld voor het vinden van zo goed mogelijke matches voor
+alle typen geo-referentieobjecten die in de voorziening beschikbaar zijn
+op basis van een opgegeven zoekterm, eventueel in combinatie met een
+XY-coördinaat van een locatie.
+
+### 5.1. Request URL
+
 De URL van het request voor de vrije geocoder-service wordt als volgt opgebouwd:
-`https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=<zoektermen>`
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=<zoektermen>`
 
-Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen moeten worden, dus een spatie dient onder water vervangen te worden door het plus-teken, enz.
+Let op dat voor parameterwaarden de normale URL-encodingregels in acht genomen
+moeten worden, dus een spatie dient onder water vervangen te worden door het
+plus-teken, enz.
 
 Het default field (df) is, i.t.t. de suggest-service, niet gefixeerd.
 
-In de free-service kunnen standaard alleen de objecten worden bevraagd waarover in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen. Om ook de andere types op te vragen, zoals percelen of hectometerpalen, dient de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt voor de suggest-service.
+In de free-service kunnen standaard alleen de objecten worden bevraagd waarover
+in de klankbordgroep van Locatieserver consensus over bestaat. Dit betreft
+momenteel alleen de gemeenten, woonplaatsen, wegen, postcodes, en adressen.
+Om ook de andere types op te vragen, zoals percelen of hectometerpalen, dient
+de parameter `fq=*:*` te worden toegevoegd aan de query string. Hetzelfde geldt
+voor de suggest-service.
 
-## 5.2.	URL-parameters
+### 5.2. URL-parameters
+
 Verplicht:
 `q=<zoektermen>`
-Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht, maar dan worden alle records in de achterliggende index teruggegeven.
+Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier
+worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes
+voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er
+gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht,
+maar dan worden alle records in de achterliggende index teruggegeven.
 
 Voorbeelden:
-`q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
+`q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in
+de stad Utrecht, woonplaatsen en gemeenten in de provincie Utrecht.
 
-`q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de woonplaats en gemeente De Bilt, of adressen in deze woonplaats.
+`q="De Bilt"`: geeft resultaten terug met de zoekterm De Bilt, bijv. de
+woonplaats en gemeente De Bilt, of adressen in deze woonplaats.
 
-`q="Bolstraat" and Utrecht`: geeft objecten (straten en adressen) terug die zowel de string "Bolstraat" als "Utrecht" bevatten. Dit zijn de straten Bolstraat en Ferdinand Bolstraat in Utrecht en alle bijbehorende adressen.
+`q="Bolstraat" and Utrecht`: geeft objecten (straten en adressen) terug die
+zowel de string "Bolstraat" als "Utrecht" bevatten. Dit zijn de straten
+Bolstraat en Ferdinand Bolstraat in Utrecht en alle bijbehorende adressen.
 
 Optioneel:
 `fl=<velden>`
-Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De default-waarde is "id,identificatie,weergavenaam,bron,type,subtype,openbareruimte_id,openbareruimtetype,straatnaam,straatnaam_verkort,adresseerbaarobject_id,nummeraanduiding_id,huisnummer,huisletter,huisnummertoevoeging,huis_nlt,postcode,woonplaatscode,woonplaatsnaam,gemeentecode,gemeentenaam,provinciecode,provincienaam,provincieafkorting,kadastraal_object_id,kadastrale_gemeentecode,kadastrale_gemeentenaam,kadastrale_sectie,perceelnummer,kadastrale_grootte,gekoppeld_perceel,kadastrale_aanduiding,volgnummer,gekoppeld_appartement,wegnummer,hectometernummer,zijde,hectometerletter,waterschapsnaam,waterschapscode,centroide_ll,centroide_rd,score".
+Hiermee worden de velden opgegeven die teruggegeven dienen te worden. De
+default-waarde is "id identificatie weergavenaam bron type subtype openbareruimte_id
+nwb_id openbareruimtetype straatnaam straatnaam_verkort adresseerbaarobject_id
+nummeraanduiding_id huisnummer huisletter huisnummertoevoeging huis_nlt postcode
+buurtnaam buurtcode wijknaam wijkcode woonplaatscode woonplaatsnaam gemeentecode
+gemeentenaam provinciecode provincienaam provincieafkorting kadastraal_object_id
+kadastrale_gemeentecode kadastrale_gemeentenaam kadastrale_sectie perceelnummer
+kadastrale_grootte gekoppeld_perceel kadastrale_aanduiding volgnummer
+gekoppeld_appartement wegnummer hectometernummer zijde hectometerletter
+waterschapsnaam waterschapscode rdf_seealso centroide_ll centroide_rd
+boundingbox_ll boundingbox_rd score".
 
-Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door zeer lange strings weergegeven, wat de response body veel groter maakt. De geometrievelden kunnen worden opgevraagd door de parameter `fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
+Let op dat alleen de velden worden teruggegeven die ook daadwerkelijk een
+waarde bevatten. Null-waarden worden niet teruggegeven. Merk op dat de velden
+geometrie_ll en geometrie_rd niet standaard worden teruggegeven. Dit komt omdat
+de geometrie in veel gevallen niet nodig zijn, laat staan dat deze in zowel
+latlon als RD nodig is. De geometrieën van gemeenten en woonplaatsen worden door
+zeer lange strings weergegeven, wat de response body veel groter maakt. De
+geometrievelden kunnen worden opgevraagd door de parameter
+`fl=id,geometrie_ll/rd,...` of `fl=*` mee te geven.
 
-Wanneer je d.m.v. `fl=*` alle velden opvraagt, wordt de score standaard niet teruggegeven. Dit komt omdat dit een berekend veld is en niet als zodanig in de index zelf opgeslagen zit. Je kunt de score erbij opvragen door `fl=*,score` te specificeren.
+Wanneer je d.m.v. `fl=*` alle velden opvraagt, wordt de score standaard niet
+teruggegeven. Dit komt omdat dit een berekend veld is en niet als zodanig in
+de index zelf opgeslagen zit. Je kunt de score erbij opvragen door
+`fl=*,score` te specificeren.
 
 Optioneel:
 `df=<zoekveld>`
-Hiermee wordt het default zoekveld opgegeven. Dit is het veld waar standaard in gezocht wordt, wanneer de veldnaam niet wordt meegegeven. De default-waarde is "tekst".
+Hiermee wordt het default zoekveld opgegeven. Dit is het veld waar standaard
+in gezocht wordt, wanneer de veldnaam niet wordt meegegeven. De default-waarde
+is "tekst".
 
 Optioneel:
 `sort=<sortering>`
-Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde is `score desc, sortering asc, weergavenaam asc`. Door voor deze string `typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
+Hiermee kan worden opgegeven hoe de sortering plaatsvindt. De defaultwaarde
+is `score desc, sortering asc, weergavenaam asc`. Door voor deze string
+`typesortering asc` toe te voegen, kan de oude sortering worden gebruikt.
 
 De betekenis van de velden is als volgt:
+
 * score: de door Solr berekende score. Zie paragraaf 6.1 voor meer informatie.
-* sortering: aanvullende sortering voor adressen o.b.v. huisnummers + huisletters, alsmede voor percelen o.b.v. secties en perceelnummers.
-* weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject op een eenduidige manier mee te beschrijven.
-* typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen. Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente, woonplaats, weg, postcode, adres).
+* sortering: aanvullende sortering voor adressen o.b.v. huisnummers + huisletters,
+alsmede voor percelen o.b.v. secties en perceelnummers.
+* weergavenaam: een leesbare naam die wordt gebruikt om het geo-referentieobject
+op een eenduidige manier mee te beschrijven.
+* typesortering: een door PDOK toegekende "standaard" volgorde voor objecttypen.
+Bij de op de BAG gebaseerde gegevens gaat dit van groot naar klein (gemeente,
+woonplaats, weg, postcode, adres).
 
 Optioneel:  `bq=<boost query>`
-Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is `'type:provincie^1.5 type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.5 type:adres^1`. De overige typen (nog niet aanwezig) hebben geen boost.
-Voor elke boost query moet een aparte `bq=<boost>` worden gebruikt. Bijvoorbeeld: `bq=type:gemeente^1.5&bq=type:woonplaats^1.5`.
+Met behulp van deze parameter kan aan bepaalde _veldwaarden_ een extra boost
+worden meegegeven. Ook hiermee kan de scoreberekening worden aangepast. Dit
+gebeurt alleen o.b.v. de inhoud van het veld "type". De defaultwaarde is
+`'type:provincie^1.5 type:gemeente^1.5 type:woonplaats^1.5 type:weg^1.5 type:postcode^0.6 type:adres^1`.
+De overige typen (nog niet aanwezig) hebben geen boost.
+Voor elke boost query moet een aparte `bq=<boost>` worden gebruikt. 
+Bijvoorbeeld: `bq=type:gemeente^1.5&bq=type:woonplaats^1.5`.
 
-## 5.3.	Success response
-Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar bericht zoals hieronder teruggestuurd met HTTP statuscode 200. Standaard is de output in JSON-formaat.
-```javascript
+### 5.3. Success response
+
+Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar
+bericht zoals hieronder teruggestuurd met HTTP statuscode 200. Standaard is de
+output in JSON-formaat.
+
+```json
 {
-  "response":{"numFound":165,"start":0,"maxScore":27.59121,"docs":[
+  "response":{
+    "numFound":165,
+    "start":0,
+    "maxScore":27.59121,
+    "numFoundExact":true,
+    "docs":[
       {
         "bron":"BAG",
         "woonplaatscode":"3295",
@@ -797,107 +885,174 @@ Wanneer er één of meerdere hits gevonden worden, wordt een vergelijkbaar beric
         "provincieafkorting":"UT",
         "centroide_rd":"POINT(137569.474 455650.561)",
         "straatnaam":"Bolstraat",
-        "gekoppeld_perceel":["ASD40-C-7285",
-          "ASD40-C-8930"],
-        "score":27.59121},
-      ...]
-  }}
+        "gekoppeld_perceel":[
+          "ASD40-C-7285",
+          "ASD40-C-8930"
+        ],
+        "score":27.59121
+      },
+      ...
+    ]
+  }
+}
 ```
 
-Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de standaard velden zoals hierboven genoemd. De velden met null-waarden worden weggelaten door Solr.
+Het docs-attribuut bevat de zoekresultaten. De teruggegeven velden zijn de
+standaard velden zoals hierboven genoemd. De velden met null-waarden worden
+weggelaten door Solr.
 
-Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de data of wanneer het request door een andere server wordt beantwoord, kan de volgorde wijzigen.
+Let op: de volgorde van de velden is random. Bij het opnieuw indexeren van de
+data of wanneer het request door een andere server wordt beantwoord, kan de
+volgorde wijzigen.
 
-## 5.4.	Error response
-Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende JSON-bericht teruggestuurd met HTTP statuscode 200.
-```javascript
+### 5.4. Error response
+
+Wanneer de opgegeven zoekterm geen resultaten oplevert, wordt het volgende 
+JSON-bericht teruggestuurd met HTTP statuscode 200.
+
+```json
 {
-  "response":{"numFound":0,"start":0,"maxScore":0.0,"docs":[]
-  }}
+   "response":{
+      "numFound":0,
+      "start":0,
+      "maxScore":0.0,
+      "numFoundExact":true,
+      "docs":[
+         
+      ]
+   }
+}
 ```
 
-## 5.5.	Voorbeelden
-<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat and Utrecht and type:adres&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat and Utrecht and type:adres`
+### 5.5. Voorbeelden
+
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Bolstraat and Utrecht and type:adres`
 
 Resultaat:
-```javascript
+
+```json
 {
-  "response":{"numFound":165,"start":0,"maxScore":27.59121,"docs":[
-      {
-        "bron":"BAG",
-        "woonplaatscode":"3295",
-        "type":"adres",
-        "woonplaatsnaam":"Utrecht",
-        "huis_nlt":"1",
-        "openbareruimtetype":"Weg",
-        "gemeentecode":"0344",
-        "weergavenaam":"Bolstraat 1, 3581WS Utrecht",
-        "straatnaam_verkort":"Bolstr",
-        "id":"adr-01e5f757daeb1616e02fdcd0e6193e4b",
-        "gemeentenaam":"Utrecht",
-        "identificatie":"0344010000158578-0344200000159102",
-        "openbareruimte_id":"0344300000002883",
-        "provinciecode":"PV26",
-        "postcode":"3581WS",
-        "provincienaam":"Utrecht",
-        "centroide_ll":"POINT(5.13287587 52.08884161)",
-        "nummeraanduiding_id":"0344200000159102",
-        "adresseerbaarobject_id":"0344010000158578",
-        "huisnummer":1,
-        "provincieafkorting":"UT",
-        "centroide_rd":"POINT(137569.474 455650.561)",
-        "straatnaam":"Bolstraat",
-        "gekoppeld_perceel":["ASD40-C-7285",
-          "ASD40-C-8930"],
-        "score":27.59121},
-      ...]
-  }}
+   "response":{
+      "numFound":165,
+      "start":0,
+      "maxScore":10.233262,
+      "numFoundExact":true,
+      "docs":[
+         {
+            "bron":"BAG",
+            "woonplaatscode":"3295",
+            "type":"adres",
+            "woonplaatsnaam":"Utrecht",
+            "wijkcode":"WK034405",
+            "huis_nlt":"10A-BS",
+            "openbareruimtetype":"Weg",
+            "buurtnaam":"Oudwijk",
+            "gemeentecode":"0344",
+            "rdf_seealso":"http://bag.basisregistraties.overheid.nl/bag/id/nummeraanduiding/0344200000057673",
+            "weergavenaam":"Bolstraat 10A-BS, 3581WX Utrecht",
+            "huisnummertoevoeging":"BS",
+            "straatnaam_verkort":"Bolstr",
+            "id":"adr-1fe019897308ba8cc442f665b431a81d",
+            "gekoppeld_perceel":[
+               "ASD40-C-5923"
+            ],
+            "gemeentenaam":"Utrecht",
+            "buurtcode":"BU03440512",
+            "wijknaam":"Wijk 05 Oost",
+            "identificatie":"0344010000051091-0344200000057673",
+            "openbareruimte_id":"0344300000002883",
+            "waterschapsnaam":"Hoogheemraadschap De Stichtse Rijnlanden",
+            "provinciecode":"PV26",
+            "huisletter":"A",
+            "postcode":"3581WX",
+            "provincienaam":"Utrecht",
+            "centroide_ll":"POINT(5.13338475 52.08876986)",
+            "nummeraanduiding_id":"0344200000057673",
+            "waterschapscode":"14",
+            "adresseerbaarobject_id":"0344010000051091",
+            "huisnummer":10,
+            "provincieafkorting":"UT",
+            "centroide_rd":"POINT(137604.323 455642.456)",
+            "straatnaam":"Bolstraat",
+            "score":10.233262
+         },
+         ...
+      ]
+   }
+}
 ```
 
-Er zijn 165 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen worden hier niet teruggegeven, omdat er is gezocht op type=adres.
+Er zijn 165 zoekresultaten gevonden. Dit zijn allemaal adressen (vanwege het
+type-veld) in de Bolstraat of de Ferdinand Bolstraat in Utrecht. De wegen
+worden hier niet teruggegeven, omdat er is gezocht op type=adres.
 
-<a href="https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat Utrecht&indent=true" target="_new">Zoekterm</a>: `https://geodata.nationaalgeoregister.nl/locatieserver/v3/free?q=Bolstraat Utrecht`
+`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Bolstraat Utrecht`
 
 Resultaat:
-```javascript
+
+```json
 {
-  "response":{"numFound":218188,"start":0,"maxScore":31.531277,"docs":[
-      {
-        "bron":"BAG",
-        "identificatie":"0344300000002883",
-        "openbareruimte_id":"0344300000002883",
-        "provinciecode":"PV26",
-        "woonplaatscode":"3295",
-        "type":"weg",
-        "woonplaatsnaam":"Utrecht",
-        "provincienaam":"Utrecht",
-        "centroide_ll":"POINT(5.1343971 52.08819189)",
-        "openbareruimtetype":"Weg",
-        "gemeentecode":"0344",
-        "weergavenaam":"Bolstraat, Utrecht",
-        "provincieafkorting":"UT",
-        "centroide_rd":"POINT(137673.481 455577.91)",
-        "straatnaam_verkort":"Bolstr",
-        "id":"weg-05f9c50f40f4f764dc4761e8ae2c0064",
-        "straatnaam":"Bolstraat",
-        "gemeentenaam":"Utrecht",
-        "score":31.531277},
-      ...]
-  }}
+   "response":{
+      "numFound":206820,
+      "start":0,
+      "maxScore":12.042421,
+      "numFoundExact":true,
+      "docs":[
+         {
+            "bron":"BAG/NWB",
+            "woonplaatscode":"3295",
+            "type":"weg",
+            "woonplaatsnaam":"Utrecht",
+            "nwb_id":"147175",
+            "openbareruimtetype":"Weg",
+            "gemeentecode":"0344",
+            "rdf_seealso":"http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/0344300000002883",
+            "weergavenaam":"Bolstraat, Utrecht",
+            "straatnaam_verkort":"Bolstr",
+            "id":"weg-05f9c50f40f4f764dc4761e8ae2c0064",
+            "gemeentenaam":"Utrecht",
+            "identificatie":"0344300000002883",
+            "openbareruimte_id":"0344300000002883",
+            "provinciecode":"PV26",
+            "provincienaam":"Utrecht",
+            "centroide_ll":"POINT(5.13439295 52.08817123)",
+            "provincieafkorting":"UT",
+            "centroide_rd":"POINT(137673.188 455575.612)",
+            "straatnaam":"Bolstraat",
+            "score":12.042421
+         },
+         ...
+      ]
+   }
+}
 ```
 
-Nu is het duidelijk wat er gebeurt als tussen de zoektermen geen "and" wordt opgegeven. Dan wordt de default logical operator "or" toegepast. Alle objecten die Bolstraat of Utrecht bevatten worden teruggegeven. Combinaties hebben uiteraard wel een hogere score, dus de straat Bolstraat in Utrecht zal de weg met de hoogste score zijn in het zoekresultaat, na de gemeente en woonplaatsen. Maar ook andere adressen in Utrecht, of de woonplaats Utrecht, of zelfs de adressen aan de Ferdinand Bolstraat in Amsterdam worden teruggegeven, omdat ze met de zoektermen matchen.
+Nu is het duidelijk wat er gebeurt als tussen de zoektermen geen "and" wordt
+opgegeven. Dan wordt de default logical operator "or" toegepast. Alle objecten
+die Bolstraat of Utrecht bevatten worden teruggegeven. Combinaties hebben
+uiteraard wel een hogere score, dus de straat Bolstraat in Utrecht zal de weg
+met de hoogste score zijn in het zoekresultaat, na de gemeente en woonplaatsen.
+Maar ook andere adressen in Utrecht, of de woonplaats Utrecht, of zelfs de
+adressen aan de Ferdinand Bolstraat in Amsterdam worden teruggegeven, omdat ze
+met de zoektermen matchen.
 
-# 6.	Bijzonderheden
+## 6. Bijzonderheden
 
-## 6.1.	Scoreberekening Solr
-De scoreberekening van Solr is een wiskundige berekening, welke van meerdere factoren afhangt:
+### 6.1. Scoreberekening Solr
+
+De scoreberekening van Solr is een wiskundige berekening, welke van meerdere 
+factoren afhangt:
+
 * De mate waarin de zoektermen overeenkomen met de zoekresultaten;
-  * Hierbij wordt de voorkeur gegeven aan korte namen, omdat dan een groter deel overeenkomt;
-  * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties), wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal dus hoger scoren dan Bilthoven of De Lier;
+  * Hierbij wordt de voorkeur gegeven aan korte namen, omdat dan een groter
+  deel overeenkomt;
+  * Wanneer er meerdere zoektermen opgegeven zijn (gescheiden door spaties),
+  wordt de score hoger naarmate er meer matches zijn. De woonplaats De Bilt zal
+  dus hoger scoren dan Bilthoven of De Lier;
   * Tevens wordt er rekening gehouden met boosting parameters.
 * Bij het meegeven van lat/lon wordt ook de afstand meegenomen.
 
-## 6.2 Geometrie in response
+### 6.2 Geometrie in response
 
-De geometrie objecten in de response zijn geëncodeerd in het [WKT](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) formaat.
+De geometrie objecten in de response zijn geëncodeerd in het
+[WKT](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) formaat.
