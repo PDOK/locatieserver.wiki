@@ -39,7 +39,8 @@ Deze service is bedoeld om vanaf een punt de dichtsbijzijnde objecten te vinden.
 
 Verplicht: `X=<x coördinaat>&Y=<y coördinaat>` of `lat=<latitude>&lon=<longitude>`
 
-Hiermee wordt het coördinaat (in X/Y ofwel rd, of in lat/lon, ofwel WGS84)
+|
+Hiermee wordt het coördinaat in X/Y (RD), of in lat/lon (WGS84)
 opgegeven. Vanaf dit coördinaat gaat de reverse geocoder zoeken.
 
 Optioneel: `rows=<aantal>`
@@ -58,10 +59,10 @@ in intervallen van "rows" anders werkt de paginering niet goed.
 Optioneel: `type=<resultaat type>`
 
 Hiermee kan worden opgegeven welke resultaat types je terug krijgt in het
-resultaat. Voor elke type dat je wilt terug krijgen moet je een aparte type
+resultaat. Voor elke type dat je wilt terugkrijgen moet je een aparte type
 parameter toevoegen, bijv. `type=adres&type=gemeente&type=perceel`. Met
 `type=*` krijg je alle types terug. Deze wordt voor het bepalen van de
-resultaten gebruikt een heeft dus geen invloed op aantal resultaten dat
+resultaten gebruikt en heeft dus geen invloed op aantal resultaten dat
 wordt teruggegeven. De default-waarde is "adres".
 
 Optioneel: `distance=<afstand>`

@@ -263,9 +263,7 @@ Verplicht:
 Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier
 worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes
 voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er
-gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht,
-maar dan worden alle records in de achterliggende index teruggegeven
-(default-waarde is "\*:\*").
+gebruik gemaakt van synoniemen.
 
 Voorbeelden:
 `q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in
@@ -773,8 +771,7 @@ Verplicht:
 Hiermee worden de zoektermen opgegeven. De Solr-syntax voor zoektermen kan hier
 worden toegepast, bijv. combineren met "and", en het gebruik van dubbele quotes
 voor opeenvolgende zoektermen. Zoektermen mogen incompleet zijn. Ook wordt er
-gebruik gemaakt van synoniemen. Strikt genomen is de q-parameter niet verplicht,
-maar dan worden alle records in de achterliggende index teruggegeven.
+gebruik gemaakt van synoniemen.
 
 Voorbeelden:
 `q=Utrecht`: geeft resultaten terug met de zoekterm Utrecht, bijv. adressen in
